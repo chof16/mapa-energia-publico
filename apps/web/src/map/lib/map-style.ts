@@ -7,6 +7,7 @@ import type {
   SymbolLayerSpecification,
 } from 'maplibre-gl';
 import { Protocol } from 'pmtiles';
+import { isCompactViewport } from '../hooks/useMapLayout';
 import { territoryLevels } from './territories';
 import type { TerritoryBounds } from './territories';
 export const TILE_URL =
@@ -15,6 +16,15 @@ export const labelsUrl =
   import.meta.env.VITE_ADMIN_LABELS_URL ||
   TILE_URL.replace(/\.pmtiles(?=\?|$)/, '.etiquetas.geojson');
 export const SOURCE_ID = 'territorio';
+export const MAP_LOCALE = {
+  'Map.Title': 'Mapa',
+  'NavigationControl.ZoomIn': 'Acercar',
+  'NavigationControl.ZoomOut': 'Alejar',
+  'AttributionControl.ToggleAttribution': 'Mostrar la atribución',
+  'CooperativeGesturesHandler.WindowsHelpText': 'Usa Ctrl y la rueda para acercar el mapa',
+  'CooperativeGesturesHandler.MacHelpText': 'Usa ⌘ y la rueda para acercar el mapa',
+  'CooperativeGesturesHandler.MobileHelpText': 'Usa dos dedos para mover el mapa',
+};
 export const LEVELS = territoryLevels;
 export const canaryBounds: TerritoryBounds = [
   [-18.3, 27.5],
@@ -130,17 +140,30 @@ export function geometryLayers(): LayerSpecification[] {
   ];
 }
 
+function overlayPadding(container: HTMLElement) {
+  const { clientHeight } = container;
+  if (isCompactViewport()) {
+    if (clientHeight >= 450) return { top: 40, bottom: 180, left: 28, right: 28 };
+    if (clientHeight >= 300) return { top: 40, bottom: 95, left: 28, right: 28 };
+    const bottomSheet = container.parentElement?.querySelector('.province-evidence');
+    return { top: 16, bottom: bottomSheet ? 72 : 16, left: 28, right: 28 };
+  }
+  const sidePanel = container.parentElement?.querySelector<HTMLElement>('.province-evidence:not(.province-prompt)');
+  if (!sidePanel) return { top: 40, bottom: 40, left: 28, right: 28 };
+  return { top: 40, bottom: 40, left: sidePanel.offsetLeft + sidePanel.offsetWidth + 16, right: 76 };
+}
+
 export function fitTerritory(
   map: MapLibreMap,
   bounds: TerritoryBounds,
   duration = 650,
   maxZoom = 5.6,
 ) {
-  if (!map.getContainer().clientWidth || !map.getContainer().clientHeight)
+  const container = map.getContainer();
+  if (!container.clientWidth || !container.clientHeight)
     return;
-  const compact = map.getContainer().clientHeight < 450;
   map.fitBounds(bounds, {
-    padding: { top: 40, bottom: compact ? 95 : 180, left: 28, right: 28 },
+    padding: overlayPadding(container),
     maxZoom,
     duration: duration,
   });

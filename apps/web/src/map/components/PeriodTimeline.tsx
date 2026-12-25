@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import type { Dispatch, SetStateAction } from 'react';
 import { ChoiceSelector } from '../../components/custom/ChoiceSelector';
-import { formatQuarter } from '../../electricity/lib/electricity-format';
+import { Icon } from '../../components/custom/Icon';
+import { formatQuarter, formatShortQuarter } from '../../electricity/lib/electricity-format';
 
 const SPEEDS = [
   { code: '3600', title: '0,5×' },
@@ -24,7 +24,7 @@ export function PeriodTimeline({
   preloadPeriod: (period: string) => Promise<unknown>;
   changePeriod: (period: string, replace?: boolean) => void;
   playing: boolean;
-  setPlaying: Dispatch<SetStateAction<boolean>>;
+  setPlaying: (playing: boolean) => void;
 }) {
   const index = periods.indexOf(period);
   const nextPeriod = index >= 0 ? periods[index + 1] : undefined;
@@ -109,19 +109,7 @@ export function PeriodTimeline({
 
   return (
     <div className="period-timeline" role="group" aria-label="Línea temporal del mapa">
-      <div className="period-timeline-heading">
-        <strong>Recorrer trimestres</strong>
-        <span>{published ? formatQuarter(period) : 'Sin periodo publicado'}</span>
-      </div>
       <div className="period-timeline-controls">
-        <button
-          type="button"
-          onClick={() => select(periods[index - 1])}
-          disabled={!available || index <= 0}
-          aria-label="Trimestre publicado anterior"
-        >
-          ‹
-        </button>
         <button
           type="button"
           className="timeline-play"
@@ -136,26 +124,37 @@ export function PeriodTimeline({
           }
           aria-pressed={playing}
         >
-          <span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span>
+          <Icon name={playing ? 'pause' : 'play'} />
           <span>{playing ? 'Pausar' : 'Reproducir'}</span>
         </button>
-        <input
-          type="range"
-          min={0}
-          max={Math.max(periods.length - 1, 0)}
-          value={Math.max(index, 0)}
-          onChange={(event) => select(periods[Number(event.target.value)])}
-          disabled={!available || periods.length < 2}
-          aria-label="Trimestre del mapa"
-          aria-valuetext={published ? formatQuarter(period) : 'Sin periodo publicado'}
-        />
+        <button
+          type="button"
+          onClick={() => select(periods[index - 1])}
+          disabled={!available || index <= 0}
+          aria-label="Trimestre publicado anterior"
+        >
+          <Icon name="chevronLeft" />
+        </button>
+        <div className="timeline-track">
+          <span>{published ? formatShortQuarter(period) : 'Sin periodo publicado'}</span>
+          <input
+            type="range"
+            min={0}
+            max={Math.max(periods.length - 1, 0)}
+            value={Math.max(index, 0)}
+            onChange={(event) => select(periods[Number(event.target.value)])}
+            disabled={!available || periods.length < 2}
+            aria-label="Trimestre del mapa"
+            aria-valuetext={published ? formatQuarter(period) : 'Sin periodo publicado'}
+          />
+        </div>
         <button
           type="button"
           onClick={() => select(periods[index + 1])}
           disabled={!available || !nextPeriod}
           aria-label="Trimestre publicado siguiente"
         >
-          ›
+          <Icon name="chevronRight" />
         </button>
       </div>
       <ChoiceSelector

@@ -59,7 +59,7 @@ export function ElectricityControls({
       )}
       {enabled && (
         <div
-          className={`electricity-control-status${showPeriod && quarters.isSuccess && marketers.isSuccess && published && codeValid && marketer ? ' electricity-control-hint' : ''}`}
+          className="electricity-control-status"
           role="status"
         >
           {quarters.isError

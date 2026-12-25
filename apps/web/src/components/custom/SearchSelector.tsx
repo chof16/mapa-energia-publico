@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { filterOptions } from '../../lib/search-options';
 import type { SearchOption } from '../../interfaces/search-option';
+import { Icon } from './Icon';
 
 interface SearchSelectorProps {
   id: string;
@@ -113,7 +114,7 @@ export function SearchSelector({
       event.preventDefault();
       if (activeCode !== undefined) choose(activeCode);
     } else if (event.key === 'Escape') {
-      event.preventDefault();
+      if (open) event.preventDefault();
       close();
     } else if (event.key === 'Tab') {
       close();
@@ -182,7 +183,7 @@ export function SearchSelector({
               }
             }}
           >
-            ×
+            <Icon name="close" />
           </button>
         )}
         <button
@@ -200,7 +201,7 @@ export function SearchSelector({
             }
           }}
         >
-          <span aria-hidden="true">⌄</span>
+          <Icon name="chevronDown" />
         </button>
       </div>
       {open && !disabled && (

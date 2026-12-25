@@ -3,7 +3,6 @@ import { SearchSelector } from '../../components/custom/SearchSelector';
 import { RetryButton } from '../../components/custom/RetryButton';
 import { ElectricitySummary } from '../../electricity/components/ElectricitySummary';
 import { ElectricitySource } from '../../electricity/components/ElectricitySource';
-import { formatQuarter } from '../../electricity/lib/electricity-format';
 import type { MapExplorer } from '../interfaces/map-explorer';
 
 export function MapCompanySearch({ explorer }: { explorer: MapExplorer }) {
@@ -44,10 +43,10 @@ export function MapCompanySearch({ explorer }: { explorer: MapExplorer }) {
         }}
         onChange={(marketer) => electricity.change({ marketer, ...(marketer ? { layer: 'market' } : {}) })} />
     </>}
-    summary={<>{community?.title || 'España'} · {formatQuarter(electricity.period)}
+    summary={<>{community?.title || 'España'}{' '}
       {electricity.enabled && electricity.published && query.isSuccess && <strong>
         {selected ? `${selected.supplies.toLocaleString('es-ES')} suministros`
-          : electricity.marketer ? 'Sin observaciones en este ámbito' : `${items.length} comercializadoras · más suministros primero`}
+          : electricity.marketer ? 'Sin observaciones en este ámbito' : `${items.length} comercializadoras`}
       </strong>}
     </>}
     status={<>

@@ -16,6 +16,7 @@ import { documentedFill } from '../../distribution/lib/distribution-style';
 import { useGasProvinceSummary } from '../../gas/hooks/useGasDistribution';
 import {
   TILE_URL,
+  MAP_LOCALE,
   SOURCE_ID,
   LEVELS,
   canaryBounds,
@@ -37,7 +38,7 @@ export function useMapExplorer() {
   );
   const statusMessage =
     mapStatus === 'missing'
-      ? 'Todavía no está disponible el archivo de límites.'
+      ? 'No se pudo cargar el mapa.'
       : mapStatus === 'ready'
         ? 'Límites oficiales cargados'
         : 'Cargando límites administrativos…';
@@ -55,6 +56,8 @@ export function useMapExplorer() {
   const gasDistributionEnabled = sector === 'gas';
   const gasProvinceSummary = useGasProvinceSummary(gasDistributionEnabled);
   const activeSummary = sector === 'gas' ? gasProvinceSummary : provinceSummary;
+  const panelBesideSelection = (distributionEnabled || gasDistributionEnabled)
+    && selection.some((item) => item.level === 'provincias');
 
   useEffect(() => {
     const map = mapRef.current;
@@ -148,7 +151,7 @@ export function useMapExplorer() {
     } else {
       fitTerritory(map, view === 'canarias' ? canaryBounds : mainlandBounds);
     }
-  }, [catalog, mapStatus, current, view]);
+  }, [catalog, mapStatus, current, view, panelBesideSelection]);
 
   function changeTerritory(level: TerritoryLevel, code: string) {
     if (code) {
@@ -201,6 +204,7 @@ export function useMapExplorer() {
         ],
       },
       attributionControl: false,
+      locale: MAP_LOCALE,
       // The map occupies the mobile workspace: allow one-finger panning.
       cooperativeGestures: !window.matchMedia?.('(pointer: coarse)').matches,
     });

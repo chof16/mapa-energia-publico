@@ -125,9 +125,12 @@ Never reuse electricity R2 IDs or infer national historical comparability. Keep 
 quarter PDF provenance accessible, and source-defined monthly names and units intact.
 CUR observations preserve dated variants, without prices, identity joins or legal start dates.
 On compact map screens, filters, distributor details and the legend start collapsed
-and open on demand. Preserve accessible toggles, Escape-to-close behavior for details
-and legend, the Canary Islands control, and direct touch panning. Keep this behavior
+and open on demand. Preserve accessible toggles, Escape-to-close behavior for filters,
+details and legend, the Canary Islands control, and direct touch panning. Keep this behavior
 shared by both sectors, including when resizing or rotating the viewport.
+Compact filters and distributor details also close when focus leaves the toolbar or the panel,
+so no focused control stays behind either sheet. Give any new compact overlay sheet the same
+behavior.
 
 ## Contracts
 

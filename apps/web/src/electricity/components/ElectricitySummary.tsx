@@ -1,3 +1,4 @@
+import { Icon } from '../../components/custom/Icon';
 import { RetryButton } from '../../components/custom/RetryButton';
 import { ChoiceSelector } from '../../components/custom/ChoiceSelector';
 import { useState } from 'react';
@@ -146,7 +147,7 @@ export function ElectricitySummary({
                   <span className="electricity-card-action">
                     {community === item.community_code
                       ? 'Seleccionada'
-                      : 'Ver zona →'}
+                      : <>Ver zona<Icon name="chevronRight" /></>}
                   </span>
                 </button>
               </li>

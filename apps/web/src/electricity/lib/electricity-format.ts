@@ -9,6 +9,10 @@ export function formatQuarter(period: string) {
   return `${period.at(-1)}.º trimestre de ${period.slice(0, 4)}`;
 }
 
+export function formatShortQuarter(period: string) {
+  return `${period.at(-1)}.º trim. ${period.slice(0, 4)}`;
+}
+
 // CNMC revisions without an offset carry a calendar date, not a local timezone.
 export function formatRevision(revision: string) {
   const date = new Date(`${revision.slice(0, 10)}T00:00:00Z`);
