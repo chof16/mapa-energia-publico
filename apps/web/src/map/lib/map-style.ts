@@ -16,6 +16,12 @@ export const labelsUrl =
   import.meta.env.VITE_ADMIN_LABELS_URL ||
   TILE_URL.replace(/\.pmtiles(?=\?|$)/, '.etiquetas.geojson');
 export const SOURCE_ID = 'territorio';
+export const MAP_LOCALE = {
+  'Map.Title': 'Mapa',
+  'NavigationControl.ZoomIn': 'Acercar',
+  'NavigationControl.ZoomOut': 'Alejar',
+  'AttributionControl.ToggleAttribution': 'Mostrar la atribución',
+};
 export const LEVELS = territoryLevels;
 export const canaryBounds: TerritoryBounds = [
   [-18.3, 27.5],

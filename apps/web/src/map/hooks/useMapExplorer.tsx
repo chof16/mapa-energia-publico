@@ -16,6 +16,7 @@ import { documentedFill } from '../../distribution/lib/distribution-style';
 import { useGasProvinceSummary } from '../../gas/hooks/useGasDistribution';
 import {
   TILE_URL,
+  MAP_LOCALE,
   SOURCE_ID,
   LEVELS,
   canaryBounds,
@@ -203,6 +204,7 @@ export function useMapExplorer() {
         ],
       },
       attributionControl: false,
+      locale: MAP_LOCALE,
       // The map occupies the mobile workspace: allow one-finger panning.
       cooperativeGestures: !window.matchMedia?.('(pointer: coarse)').matches,
     });

@@ -54,6 +54,7 @@
 .map-wrap { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #f4f2ec; }
 .map-canvas { position: absolute; inset: 0; }
 .maplibregl-canvas { outline: none; }
+.map-wrap .maplibregl-canvas:focus-visible, .map-wrap .maplibregl-ctrl-group button:focus-visible { outline: 2px solid var(--green); outline-offset: -3px; }
 .map-wrap .maplibregl-ctrl-group { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
 .map-wrap .maplibregl-ctrl-group button { width: 44px; height: 44px; }
 .map-wrap .maplibregl-ctrl-top-right { top: 68px; right: 16px; }
@@ -83,7 +84,7 @@
   .map-filter-fields, .map-toolbar[data-view='shares'] .map-filter-fields { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
 @media (max-width: 1099px), (max-height: 600px) {
-  .map-toolbar { grid-template-columns: minmax(0, 1fr) auto minmax(200px, 280px); gap: 8px; padding-block: 8px; }
+  .map-toolbar { grid-template-columns: minmax(min-content, 1fr) auto minmax(0, 280px); gap: 8px; padding-block: 8px; }
   .map-toolbar .toolbar-title h1 { font-size: 18px; }
   .map-toolbar .toolbar-title p { display: none; }
   .map-toolbar[data-sector='gas'] .toolbar-title { grid-column: 1 / 3; }

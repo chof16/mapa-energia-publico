@@ -13,6 +13,7 @@ import { formatNetworkPeriod } from '../../gas/lib/distribution-format';
 function filterSummary({ sector, electricity, current, gasProvinceSummary }: MapExplorer) {
   const place = current?.title || 'España';
   if (sector === 'gas') {
+    if (gasProvinceSummary.isError) return 'Revisar carga de datos';
     const period = gasProvinceSummary.data?.source.period;
     return period ? `${place} · ${formatNetworkPeriod(period)}` : place;
   }

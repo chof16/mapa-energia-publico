@@ -5,9 +5,10 @@ import indexHtml from '../../../../index.html?raw';
 import { appRoutes } from '../../../app.router';
 import { PROJECT_REPOSITORY } from '../../../lib/project-links';
 import {
-  choosePublished, mockProvinceResponse, provinceResponse, renderExplorer, renderRoute,
+  choosePublished, mockProvinceResponse, network, provinceResponse, renderExplorer, renderRoute,
 } from '../../../test/exploration-route-fixture';
 import { gasNetworkSource } from '../../../test/fixtures/gas-distribution';
+import { MapBoundary } from '../../../test/maplibre-boundary';
 
 vi.mock('maplibre-gl', async () => {
   const { MapBoundary } = await import('../../../test/maplibre-boundary');
@@ -54,6 +55,19 @@ describe('home header and page title', () => {
     expect(linkTargets('Información del proyecto')).toEqual([
       ['Cookies', '/cookies'], ['Términos y condiciones', '/terms'], ['GitHub', PROJECT_REPOSITORY],
     ]);
+  });
+});
+
+describe('home map controls', () => {
+  it('have Spanish accessible names', async () => {
+    await renderExplorer('/');
+    const map = MapBoundary.instances.find((instance) => instance.options.interactive !== false);
+    expect(map?.options.locale).toEqual({
+      'Map.Title': 'Mapa',
+      'NavigationControl.ZoomIn': 'Acercar',
+      'NavigationControl.ZoomOut': 'Alejar',
+      'AttributionControl.ToggleAttribution': 'Mostrar la atribución',
+    });
   });
 });
 
@@ -150,6 +164,16 @@ describe('home sources and coverage warnings', () => {
     expect(screen.getByText('Sin evidencia (desconocido)')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /filtros/i })).toHaveTextContent('junio de 2019');
     expect(screen.getByText(/no acredita cobertura municipal ni la red actual/)).toBeInTheDocument();
+  });
+
+  it('flags a failed gas request on the closed filters button', async () => {
+    const original = network.getMockImplementation()!;
+    network.mockImplementation(async (config) => {
+      if (config.url?.endsWith('/v1/gas/distribution/provinces')) throw new Error('offline');
+      return original(config);
+    });
+    open('/?sector=gas');
+    await waitFor(() => expect(screen.getByRole('button', { name: /filtros/i })).toHaveTextContent('Revisar carga de datos'));
   });
 
   it('says gas coverage is unknown when a province has no evidence', async () => {
