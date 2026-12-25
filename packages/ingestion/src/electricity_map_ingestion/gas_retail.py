@@ -412,14 +412,14 @@ def require_sqlite(database: Path) -> None:
 
 
 def stored_revision(database: Path, load_id: str) -> Evidence:
-    missing = ValueError("Base revision is not in the target database")
-    if not database.is_file():
-        raise missing
-    require_sqlite(database)
-    with closing(sqlite3.connect(f"{database.resolve().as_uri()}?mode=ro", uri=True)) as connection:
-        row = connection.execute("SELECT evidence_json FROM gas_retail_loads WHERE load_id=?", (load_id,)).fetchone()
+    row = None
+    if database.is_file():
+        require_sqlite(database)
+        with closing(sqlite3.connect(f"{database.resolve().as_uri()}?mode=ro", uri=True)) as connection:
+            query = "SELECT evidence_json FROM gas_retail_loads WHERE load_id=?"
+            row = connection.execute(query, (load_id,)).fetchone()
     if row is None:
-        raise missing
+        raise ValueError("Base revision is not in the target database")
     return Evidence.model_validate(parse_json_object(row[0].encode()))
 
 

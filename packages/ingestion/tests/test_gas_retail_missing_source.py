@@ -1,4 +1,3 @@
-import copy
 import hashlib
 import json
 import sqlite3
@@ -6,6 +5,7 @@ import sqlite3
 import pytest
 from electricity_map_ingestion.gas_retail import Evidence, ingest, main
 from electricity_map_ingestion.gas_retail_store import revision_id
+from test_gas_retail import synthetic
 from test_gas_retail_yearly import reviewed
 
 PDF = b"%PDF-1.4\nsynthetic report\n%%EOF\n"
@@ -13,20 +13,14 @@ PAGE = b"<!DOCTYPE html><html>synthetic page</html>"
 
 
 def source(source_id, file_name, media_type, body):
-    return {
+    return synthetic()["sources"][0] | {
         "source_id": source_id,
         "url": f"https://www.cnmc.es/{file_name}",
-        "title": "Synthetic source only",
-        "publisher": "CNMC",
-        "published_on": None,
-        "retrieved_on": "2026-10-29",
         "sha256": hashlib.sha256(body).hexdigest(),
         "file_name": file_name,
         "media_type": media_type,
         "byte_size": len(body),
         "page_count": 2 if media_type == "pdf" else 0,
-        "reuse_status": "review_pending",
-        "notes": "Synthetic fixture, no real source data.",
     }
 
 
@@ -73,6 +67,10 @@ class Workspace:
         options = ["--missing-source", source_id, "--base-load-id", base_load_id or self.base_load_id]
         return [*options, "--base-evidence", str(self.base)] if base_file else options
 
+    def seed(self):
+        ingest(Evidence.model_validate(with_sources()), self.database)
+        return self.rows()
+
     def rows(self):
         if not self.database.exists():
             return None
@@ -100,9 +98,8 @@ def test_missing_source_is_rejected_without_the_option(workspace):
 
 
 def test_named_missing_source_identical_to_base_file_is_accepted_and_recorded(workspace):
-    plain_load_id = revision_id(Evidence.model_validate(with_sources()))
     result = workspace.run(with_sources(), *workspace.naming())
-    assert result["unchecked_sources"] == ["synthetic-page"] and result["load_id"] != plain_load_id
+    assert result["unchecked_sources"] == ["synthetic-page"] and result["load_id"] != workspace.base_load_id
     (record,) = unchecked_records(workspace.database, result["load_id"])
     assert record["source_id"] == "synthetic-page" and record["base_load_id"] == workspace.base_load_id
     assert "not checked again" in record["note"]
@@ -112,8 +109,7 @@ def test_named_missing_source_identical_to_base_file_is_accepted_and_recorded(wo
 
 
 def test_base_revision_can_come_from_the_target_database(workspace):
-    ingest(Evidence.model_validate(with_sources()), workspace.database)
-    before = workspace.rows()
+    before = workspace.seed()
     dry_run = workspace.run(with_sources(), *workspace.naming(base_file=False), "--dry-run")
     assert workspace.rows() == before
     result = workspace.run(with_sources(), *workspace.naming(base_file=False))
@@ -131,8 +127,7 @@ def test_present_named_source_is_checked_and_not_recorded(workspace):
     [("sha256", "b" * 64), ("byte_size", 1), ("title", "Changed"), ("retrieved_on", "2026-12-25")],
 )
 def test_changed_record_is_rejected(workspace, field, value):
-    ingest(Evidence.model_validate(with_sources()), workspace.database)
-    before = workspace.rows()
+    before = workspace.seed()
     data = with_sources()
     data["sources"][1][field] = value
     for options in (workspace.naming(), workspace.naming(base_file=False)):
@@ -142,8 +137,7 @@ def test_changed_record_is_rejected(workspace, field, value):
 
 
 def test_missing_source_that_was_not_named_is_rejected(workspace):
-    ingest(Evidence.model_validate(with_sources()), workspace.database)
-    before = workspace.rows()
+    before = workspace.seed()
     (workspace.sources / "synthetic.pdf").unlink()
     with pytest.raises(FileNotFoundError):
         workspace.run(with_sources(), *workspace.naming())
@@ -152,8 +146,7 @@ def test_missing_source_that_was_not_named_is_rejected(workspace):
 
 @pytest.mark.parametrize("source_id", ["synthetic-new", "unknown-source"])
 def test_source_absent_from_base_is_rejected(workspace, source_id):
-    ingest(Evidence.model_validate(with_sources()), workspace.database)
-    before = workspace.rows()
+    before = workspace.seed()
     data = with_sources()
     data["sources"].append(source("synthetic-new", "new.html", "html", PAGE))
     with pytest.raises(ValueError, match="identical"):
@@ -163,8 +156,7 @@ def test_source_absent_from_base_is_rejected(workspace, source_id):
 
 @pytest.mark.parametrize("content", [PAGE + b" ", PAGE.replace(b"page", b"gape"), "symlink"])
 def test_present_but_wrong_file_is_rejected(workspace, content):
-    ingest(Evidence.model_validate(with_sources()), workspace.database)
-    before = workspace.rows()
+    before = workspace.seed()
     path = workspace.sources / "page.html"
     if content == "symlink":
         path.symlink_to(workspace.sources / "absent.html")
@@ -176,7 +168,7 @@ def test_present_but_wrong_file_is_rejected(workspace, content):
 
 
 def test_base_must_match_its_load_id(workspace):
-    changed = copy.deepcopy(with_sources())
+    changed = with_sources()
     changed["sources"][1]["title"] = "Changed"
     workspace.base = workspace.write("base.json", changed)
     with pytest.raises(ValueError, match="load_id"):
