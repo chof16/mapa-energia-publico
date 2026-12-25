@@ -54,16 +54,15 @@ ni normalizado ninguno:
 Al transcribir, registrar dos defectos de la fuente: el boletín de 2026T2 corrige
 clientes de marzo de 2026 y su página 5 rotula los meses como enero a marzo.
 
-Para añadir un trimestre al paquete anual:
+Para añadir un trimestre a una revisión ya importada:
 
-1. Guardar el PDF en `sources/` y darlo de alta en `sources` de
-   `base-evidence.json`, con su hash, tamaño y páginas.
-2. Añadir su fila a `source_inventory.csv`, las filas del trimestre a los tres
-   CSV `gas_{año}_*.csv` y los nombres nuevos a `company_aliases.csv`.
-3. Convertir a un JSON nuevo. Actualizar en el registro de identidades
-   `base_load_id` (el `load_id` que imprime el conversor) y añadir las
-   correspondencias nuevas: el registro debe cubrirlas todas.
-4. Ejecutar la importación con `--dry-run` y después sin él.
+1. Partir de su evidencia, que incluye las correcciones posteriores al paquete
+   CSV; la base de datos la guarda en `gas_retail_loads.evidence_json`.
+2. Guardar el PDF nuevo en `sources/` y darlo de alta en `sources`.
+3. Añadir las auditorías del trimestre (`audits` y `source_audits`), sus celdas
+   (`observations` y `observation_details`) y las correspondencias. Los nombres
+   ya revisados usan su ID existente; las empresas nuevas, una entidad nueva.
+4. Ejecutar la importación sin `--identities`, primero con `--dry-run`.
 
 ## Datos provinciales de gas publicados sin importar
 
