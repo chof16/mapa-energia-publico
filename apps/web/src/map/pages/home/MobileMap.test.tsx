@@ -135,6 +135,30 @@ describe('compact map workspace', () => {
     expect(home).toHaveFocus();
   });
 
+  it.each([
+    { width: 390, height: 844, entry: '/?sector=gas&province=28', company: 'Red sintética A SA' },
+    { width: 844, height: 390, entry: '/?province=28', company: 'Distribuidora de prueba' },
+    { width: 768, height: 500, entry: '/?sector=gas&province=28', company: 'Red sintética A SA' },
+    { width: 720, height: 450, entry: '/?province=28', company: 'Distribuidora de prueba' },
+  ])('closes the province details when focus leaves them at $width x $height', async ({ width, height, entry, company }) => {
+    viewport(width, height);
+    if (!entry.includes('sector=gas')) mockProvinceResponse();
+    renderRoute(createMemoryRouter(appRoutes, { initialEntries: [entry] }));
+    const details = await screen.findByRole('button', { name: /Distribuidoras Madrid · 28 Ver detalles/ });
+    await screen.findByText(company);
+    act(() => details.focus());
+    fireEvent.click(details);
+
+    const panel = details.closest('aside')!;
+    act(() => within(panel).getAllByRole('link')[0].focus());
+    expect(details).toHaveAttribute('aria-expanded', 'true');
+
+    const canarias = screen.getByRole('button', { name: 'Explorar Canarias en el mapa principal' });
+    act(() => canarias.focus());
+    expect(details).toHaveAttribute('aria-expanded', 'false');
+    expect(canarias).toHaveFocus();
+  });
+
   it('keeps the filters of a wide screen open when focus leaves the toolbar', async () => {
     viewport(1440, 900);
     renderRoute(createMemoryRouter(appRoutes, { initialEntries: ['/?sector=gas'] }));

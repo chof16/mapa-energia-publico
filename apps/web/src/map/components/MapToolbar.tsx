@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { focusMovedOutside } from '../../components/custom/focusMovedOutside';
 import { Icon } from '../../components/custom/Icon';
 import { RetryButton } from '../../components/custom/RetryButton';
 import { useResettableState } from '../../components/custom/useResettableState';
@@ -52,8 +53,7 @@ export function MapToolbar({ explorer }: { explorer: MapExplorer }) {
         }
       }}
       onBlur={(event) => {
-        const next = event.relatedTarget;
-        if (compact && filtersOpen && next && !event.currentTarget.contains(next)) setFiltersOpen(false);
+        if (compact && filtersOpen && focusMovedOutside(event)) setFiltersOpen(false);
       }}>
       <div className="toolbar-title">
         <h1>

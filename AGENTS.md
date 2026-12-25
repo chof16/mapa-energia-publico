@@ -127,8 +127,9 @@ On compact map screens, filters, distributor details and the legend start collap
 and open on demand. Preserve accessible toggles, Escape-to-close behavior for filters,
 details and legend, the Canary Islands control, and direct touch panning. Keep this behavior
 shared by both sectors, including when resizing or rotating the viewport.
-Compact filters also close when focus leaves the toolbar, so no focused control stays behind
-the filter sheet.
+Compact filters and distributor details also close when focus leaves the toolbar or the panel,
+so no focused control stays behind either sheet. Give any new compact overlay sheet the same
+behavior.
 
 ## Contracts
 

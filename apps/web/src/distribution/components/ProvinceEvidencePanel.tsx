@@ -1,4 +1,5 @@
 import { useId, useRef, type ReactNode } from 'react';
+import { focusMovedOutside } from '../../components/custom/focusMovedOutside';
 import { Icon } from '../../components/custom/Icon';
 import { useResettableState } from '../../components/custom/useResettableState';
 import type { Territory } from '../../map/interfaces/territory';
@@ -18,6 +19,8 @@ export function ProvinceEvidencePanel({ province, label, sector, scope, prompt, 
       if (compact && expanded && event.key === 'Escape') {
         event.preventDefault(); setExpanded(false); toggle.current?.focus();
       }
+    }} onBlur={(event) => {
+      if (compact && expanded && focusMovedOutside(event)) setExpanded(false);
     }}>
     {compact && <button ref={toggle} type="button" className="province-evidence-toggle"
       aria-expanded={expanded} aria-controls={contentId} onClick={() => setExpanded(!expanded)}>
