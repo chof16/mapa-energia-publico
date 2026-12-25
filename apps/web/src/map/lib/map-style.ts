@@ -21,6 +21,9 @@ export const MAP_LOCALE = {
   'NavigationControl.ZoomIn': 'Acercar',
   'NavigationControl.ZoomOut': 'Alejar',
   'AttributionControl.ToggleAttribution': 'Mostrar la atribución',
+  'CooperativeGesturesHandler.WindowsHelpText': 'Usa Ctrl y la rueda para acercar el mapa',
+  'CooperativeGesturesHandler.MacHelpText': 'Usa ⌘ y la rueda para acercar el mapa',
+  'CooperativeGesturesHandler.MobileHelpText': 'Usa dos dedos para mover el mapa',
 };
 export const LEVELS = territoryLevels;
 export const canaryBounds: TerritoryBounds = [

@@ -14,7 +14,8 @@ export function GasProvinceEvidence({ explorer }: { explorer: MapExplorer }) {
     prompt={<>El mapa marca provincias con presencias documentadas. Elige una para consultar sus fuentes.
       {summary.data && !summary.isError && <> Datos históricos de {formatNetworkPeriod(summary.data.source.period)}; no describen la red actual.</>}</>}>
     {municipality && <p className="province-evidence-warning">Has seleccionado {municipality.title}. La evidencia provincial no acredita cobertura en este municipio ni en una dirección.</p>}
-    {province && query.isFetching && !query.data && <p role="status">Cargando distribuidoras de gas…</p>}
+    {province && summary.isError && <p role="alert">No se pudo cargar la evidencia de gas. <RetryButton loading={summary.isFetching} onClick={() => void summary.refetch()}>Reintentar detalle de gas</RetryButton></p>}
+    {province && query.isFetching && !query.data &&<p role="status">Cargando distribuidoras de gas…</p>}
     {province && query.isError && <p role="alert">No se pudo cargar el detalle de gas. <RetryButton loading={query.isFetching} onClick={() => void query.refetch()}>Reintentar detalle de gas</RetryButton></p>}
     {province && query.data && !query.isError && <>
       {query.data.items.length === 0 ? <p role="status">Sin evidencia en esta fuente: cobertura desconocida. No significa que no exista red.</p> :

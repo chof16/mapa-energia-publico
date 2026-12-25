@@ -18,6 +18,7 @@
 .map-toolbar .electricity-controls .marketer-control { min-width: 0; }
 .map-toolbar .electricity-control-status { grid-column: 1 / -1; }
 .map-toolbar button.retry-button { margin: 0; }
+.toolbar-load-error { margin: 0; font-size: var(--text-body); line-height: 1.5; }
 .hierarchy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .hierarchy-field { min-width: 0; }
 .hierarchy-field label { display: block; margin-bottom: 4px; font-size: var(--text-small); font-weight: 500; }
@@ -32,7 +33,8 @@
 .company-search-summary { display: flex; align-items: baseline; justify-content: space-between; gap: 0 12px; margin-top: 6px; color: var(--muted); font-size: var(--text-small); line-height: 1.5; }
 .company-search-summary > span { min-width: 0; }
 .company-search-summary strong { margin-left: 8px; color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
-.company-details-trigger { flex-shrink: 0; padding: 0; border: 0; background: transparent; color: var(--green); font-size: var(--text-small); line-height: 1.5; text-decoration: underline; text-underline-offset: 3px; }
+.company-details-trigger { display: inline-flex; flex-shrink: 0; align-items: center; gap: 2px; padding: 0; border: 0; background: transparent; color: var(--green); font-size: var(--text-small); line-height: 1.5; text-decoration: underline; text-underline-offset: 3px; }
+.company-details-trigger .icon { width: 16px; height: 16px; }
 .company-data { position: absolute; z-index: 16; top: calc(100% + 8px); right: 0; width: max(100%, 360px); max-width: calc(100vw - 48px); max-height: min(580px, 60dvh); overflow-y: auto; overscroll-behavior: contain; padding: 16px; border-radius: var(--radius-panel); background: var(--paper); box-shadow: var(--shadow); }
 .company-data .electricity-summary { margin: 0; padding: 8px 0 0; border: 0; }
 

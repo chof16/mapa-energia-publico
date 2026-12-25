@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Icon } from '../../components/custom/Icon';
+import { RetryButton } from '../../components/custom/RetryButton';
 import { useResettableState } from '../../components/custom/useResettableState';
 import { useMapLayout } from '../hooks/useMapLayout';
 import { ElectricityControls } from '../../electricity/components/ElectricityControls';
@@ -29,6 +30,9 @@ export function MapToolbar({ explorer }: { explorer: MapExplorer }) {
   const [playing, setPlaying] = useResettableState(false, layout);
   const filterToggle = useRef<HTMLButtonElement>(null);
   const showsShares = sector === 'electricidad' && electricity.layer === 'market';
+  const gasSummary = explorer.gasProvinceSummary;
+  const gasLoadFailed = sector === 'gas'
+    && (gasSummary.isError || (gasSummary.isFetching && gasSummary.errorUpdatedAt > 0 && !gasSummary.data));
   const territory = (
     <TerritoryFilters key="territory" explorer={explorer}
       context={sector === 'gas' ? 'Evidencia provincial histórica; no acredita cobertura municipal ni la red actual.' : undefined} />
@@ -46,6 +50,10 @@ export function MapToolbar({ explorer }: { explorer: MapExplorer }) {
           setFiltersOpen(false);
           filterToggle.current?.focus();
         }
+      }}
+      onBlur={(event) => {
+        const next = event.relatedTarget;
+        if (compact && filtersOpen && next && !event.currentTarget.contains(next)) setFiltersOpen(false);
       }}>
       <div className="toolbar-title">
         <h1>
@@ -92,6 +100,10 @@ export function MapToolbar({ explorer }: { explorer: MapExplorer }) {
         </span>
       </button>
       <div id="map-filter-fields" className="map-filter-fields">
+        {compact && filtersOpen && gasLoadFailed &&<p role="alert" className="toolbar-load-error">
+          No se pudo cargar la evidencia de gas.{' '}
+          <RetryButton loading={gasSummary.isFetching} onClick={() => void gasSummary.refetch()}>Reintentar mapa de gas</RetryButton>
+        </p>}
         {showsShares ? [company, territory] : [territory, company]}
         <button
           type="button"

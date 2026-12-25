@@ -64,10 +64,11 @@
 .marketer-card:hover, .community-share-card:hover:not(:disabled) { border-color: var(--control-line); background: var(--hover); }
 .marketer-card[aria-pressed='true'], .community-share-card[aria-pressed='true'] { border-color: var(--green); background: var(--selected); box-shadow: inset 3px 0 var(--green); }
 .electricity-card-name { grid-column: 1 / -1; font-size: 13px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
-.electricity-card-code { color: var(--muted); font: 11px 'DM Mono', monospace; }
+.electricity-card-code { color: var(--muted); font: var(--text-small) 'DM Mono', monospace; }
 .electricity-card-value { grid-column: 1; font: 600 21px/1.3 Manrope, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.4px; }
 .electricity-card-value small { display: block; margin-top: 3px; color: var(--muted); font: 400 12px 'DM Sans', sans-serif; letter-spacing: 0; }
-.electricity-card-action { align-self: end; color: var(--green); font-size: 12px; }
+.electricity-card-action { display: inline-flex; align-self: end; align-items: center; gap: 2px; color: var(--green); font-size: 12px; }
+.electricity-card-action .icon { width: 16px; height: 16px; }
 .community-share-value { grid-column: 2; grid-row: 2; font: 600 22px Manrope, sans-serif; font-variant-numeric: tabular-nums; }
 .community-share-card .electricity-card-code { grid-column: 1; grid-row: 2; align-self: center; line-height: 1.5; }
 .community-share-card .electricity-card-action { grid-column: 1 / -1; justify-self: end; }

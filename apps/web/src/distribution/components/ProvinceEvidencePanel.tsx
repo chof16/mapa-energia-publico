@@ -26,7 +26,7 @@ export function ProvinceEvidencePanel({ province, label, sector, scope, prompt, 
     </button>}
     <div id={contentId} className="province-evidence-content" hidden={compact && !expanded}>
       {province ? <>
-        <h2>{province.title} · {province.code}</h2>
+        <h2 className={compact ? 'visually-hidden' : undefined}>{province.title} · {province.code}</h2>
         <p className="province-evidence-scope">Distribuidoras de {sector}. {scope}</p>
         {children}
       </> : <><strong>Elige una provincia</strong><span>{prompt}</span></>}
