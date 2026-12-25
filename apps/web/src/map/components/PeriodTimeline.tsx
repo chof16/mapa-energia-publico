@@ -1,5 +1,4 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import type { Dispatch, SetStateAction } from 'react';
 import { ChoiceSelector } from '../../components/custom/ChoiceSelector';
 import { Icon } from '../../components/custom/Icon';
 import { formatQuarter } from '../../electricity/lib/electricity-format';
@@ -25,7 +24,7 @@ export function PeriodTimeline({
   preloadPeriod: (period: string) => Promise<unknown>;
   changePeriod: (period: string, replace?: boolean) => void;
   playing: boolean;
-  setPlaying: Dispatch<SetStateAction<boolean>>;
+  setPlaying: (playing: boolean) => void;
 }) {
   const index = periods.indexOf(period);
   const nextPeriod = index >= 0 ? periods[index + 1] : undefined;

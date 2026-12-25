@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Icon } from '../../components/custom/Icon';
+import { useResettableState } from '../../components/custom/useResettableState';
 import { useCompactMap } from '../hooks/useCompactMap';
 import { ElectricityControls } from '../../electricity/components/ElectricityControls';
 import { formatShortQuarter } from '../../electricity/lib/electricity-format';
@@ -8,11 +9,6 @@ import { PeriodTimeline } from './PeriodTimeline';
 import { TerritoryFilters } from './TerritoryFilters';
 import { MapCompanySearch } from './MapCompanySearch';
 import { formatNetworkPeriod } from '../../gas/lib/distribution-format';
-
-export function MapToolbar({ explorer }: { explorer: MapExplorer }) {
-  const compact = useCompactMap(1099);
-  return <ToolbarPanel key={compact ? 'compact' : 'wide'} compact={compact} explorer={explorer} />;
-}
 
 function filterSummary({ sector, electricity, current, gasProvinceSummary }: MapExplorer) {
   const place = current?.title || 'España';
@@ -24,10 +20,11 @@ function filterSummary({ sector, electricity, current, gasProvinceSummary }: Map
   return [place, formatShortQuarter(electricity.period), electricity.marketer].filter(Boolean).join(' · ');
 }
 
-function ToolbarPanel({ explorer, compact }: { explorer: MapExplorer; compact: boolean }) {
+export function MapToolbar({ explorer }: { explorer: MapExplorer }) {
   const { sector, electricity } = explorer;
-  const [filtersOpen, setFiltersOpen] = useState(!compact);
-  const [playing, setPlaying] = useState(false);
+  const compact = useCompactMap(1099);
+  const [filtersOpen, setFiltersOpen] = useResettableState(!compact, compact);
+  const [playing, setPlaying] = useResettableState(false, compact);
   const filterToggle = useRef<HTMLButtonElement>(null);
   const showsShares = sector === 'electricidad' && electricity.layer === 'market';
   const territory = (
@@ -40,7 +37,14 @@ function ToolbarPanel({ explorer, compact }: { explorer: MapExplorer; compact: b
   );
   return (
     <div className={`map-toolbar${filtersOpen ? '' : ' map-filters-collapsed'}`} data-sector={sector}
-      data-view={showsShares ? 'shares' : 'zones'}>
+      data-view={showsShares ? 'shares' : 'zones'}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !event.defaultPrevented && compact && filtersOpen) {
+          event.preventDefault();
+          setFiltersOpen(false);
+          filterToggle.current?.focus();
+        }
+      }}>
       <div className="toolbar-title">
         <h1>
           {showsShares
@@ -58,14 +62,14 @@ function ToolbarPanel({ explorer, compact }: { explorer: MapExplorer; compact: b
             electricity.change({ layer: 'distribution' });
           }}
         >
-          <span className="switch-detail">Explorar </span>zonas
+          <span className="switch-detail">Explorar</span>{' '}zonas
         </button>
         <button
           type="button"
           aria-pressed={electricity.layer === 'market'}
           onClick={() => electricity.change({ layer: 'market' })}
         >
-          Cuota<span className="switch-detail"> comercializadora</span>
+          Cuota{' '}<span className="switch-detail">comercializadora</span>
         </button>
       </div>}
       <button
@@ -76,7 +80,7 @@ function ToolbarPanel({ explorer, compact }: { explorer: MapExplorer; compact: b
         aria-controls="map-filter-fields"
         onClick={() => {
           setPlaying(false);
-          setFiltersOpen((open) => !open);
+          setFiltersOpen(!filtersOpen);
         }}
       >
         <Icon name={filtersOpen ? 'close' : 'filters'} />
@@ -85,20 +89,7 @@ function ToolbarPanel({ explorer, compact }: { explorer: MapExplorer; compact: b
           <span>{filterSummary(explorer)}</span>
         </span>
       </button>
-      <div
-        id="map-filter-fields"
-        className="map-filter-fields"
-        onKeyDown={(event) => {
-          if (
-            event.key === 'Escape' &&
-            !event.defaultPrevented &&
-            filterToggle.current?.getClientRects().length
-          ) {
-            setFiltersOpen(false);
-            filterToggle.current.focus();
-          }
-        }}
-      >
+      <div id="map-filter-fields" className="map-filter-fields">
         {showsShares ? [company, territory] : [territory, company]}
         <button
           type="button"

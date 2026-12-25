@@ -114,7 +114,7 @@ export function SearchSelector({
       event.preventDefault();
       if (activeCode !== undefined) choose(activeCode);
     } else if (event.key === 'Escape') {
-      event.preventDefault();
+      if (open) event.preventDefault();
       close();
     } else if (event.key === 'Tab') {
       close();

@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { useResettableState } from './useResettableState';
 
 export function CompanyDetails({ search, summary, label, children, enabled = true, status, selectionKey }: {
   search: ReactNode; summary: ReactNode; label: string; children: ReactNode; enabled?: boolean; status?: ReactNode; selectionKey: string;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useResettableState(false, selectionKey);
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  useEffect(() => setOpen(false), [selectionKey]);
   useEffect(() => {
     if (!open) return;
     const close = (event: PointerEvent) => {
@@ -14,7 +14,7 @@ export function CompanyDetails({ search, summary, label, children, enabled = tru
     };
     document.addEventListener('pointerdown', close);
     return () => document.removeEventListener('pointerdown', close);
-  }, [open]);
+  }, [open, setOpen]);
   return <div className="marketer-control company-search" onKeyDown={(event) => {
     if (event.key === 'Escape' && !event.defaultPrevented && open) { event.preventDefault(); setOpen(false); trigger.current?.focus(); }
   }}>
