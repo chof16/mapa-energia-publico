@@ -15,6 +15,35 @@ Un enlace o un informe descargado no acredita que existan valores utilizables.
 La auditoría reserva dos estados independientes para cada uno de los 90 periodos
 entre 2003T4 y 2026T1: clientes y ventas. La preparación histórica sigue incompleta.
 
+## Trimestres publicados pendientes de importar
+
+Comprobación del 25-12-2026:
+
+- La CNMC publicó el 03-12-2026 el
+  [boletín de 2026T2](https://www.cnmc.es/expedientes/isde00626) (abril a junio) y
+  ofrece [series en Excel](https://www.cnmc.es/estadisticas?hidtipo=15064) hasta
+  junio de 2026. Son páginas web de la CNMC, no conjuntos de CNMC Data.
+- El portal CNMC Data no sirve ese trimestre y la API del proyecto tampoco:
+  `periods()` termina en 2026T1 y la evidencia exige exactamente 180 auditorías.
+  Importarlo requiere cambiar ese código antes de transcribir el boletín.
+- La electricidad no tiene trimestres nuevos en CNMC Data: sigue en
+  2011T1–2025T4.
+
+Nombres que necesitan una decisión de identidad antes de importar 2026T2. No se
+ha unido ni normalizado ninguno:
+
+- Solo cambia la capitalización: Energia XXI/Xxi, Repsol LNG/Lng y Baser CUR/Cur.
+- Las tablas de 2026T1 dicen Moeve; las de 2026T2 dicen Cepsa Gas, aunque su
+  texto dice Moeve.
+- Aparecen solo en las tablas de 2026T2: Naturgy Clientes Empresas, Fastlight,
+  On Demand, Creaenergia Eco (clientes), Candela y Loop. Solo en las de 2026T1:
+  Naturgy Iberia y Enilive.
+- Las cifras de junio sugieren un traspaso de clientes de Gas Natural
+  Comercializadora a Naturgy Clientes Empresas. No basta para unirlas.
+
+Al transcribir, registrar dos defectos de la fuente: el boletín de 2026T2 corrige
+clientes de marzo de 2026 y su página 5 rotula los meses como enero a marzo.
+
 ## Contrato de evidencia
 
 El JSON de entrada se valida con los modelos de
