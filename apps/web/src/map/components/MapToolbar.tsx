@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { Icon } from '../../components/custom/Icon';
 import { useCompactMap } from '../hooks/useCompactMap';
 import { ElectricityControls } from '../../electricity/components/ElectricityControls';
-import { formatQuarter } from '../../electricity/lib/electricity-format';
+import { formatShortQuarter } from '../../electricity/lib/electricity-format';
 import type { MapExplorer } from '../interfaces/map-explorer';
 import { PeriodTimeline } from './PeriodTimeline';
 import { TerritoryFilters } from './TerritoryFilters';
@@ -9,48 +10,63 @@ import { MapCompanySearch } from './MapCompanySearch';
 import { formatNetworkPeriod } from '../../gas/lib/distribution-format';
 
 export function MapToolbar({ explorer }: { explorer: MapExplorer }) {
-  const { sector, electricity } = explorer;
-  const [filtersOpen, setFiltersOpen] = useState(
-    () => window.innerWidth >= 1100 && window.innerHeight > 600,
-  );
-  const filterToggle = useRef<HTMLButtonElement>(null);
-  const [playing, setPlaying] = useState(false);
   const compact = useCompactMap(1099);
-  useEffect(() => {
-    if (compact) { setFiltersOpen(false); setPlaying(false); }
-  }, [compact]);
+  return <ToolbarPanel key={compact ? 'compact' : 'wide'} compact={compact} explorer={explorer} />;
+}
+
+function filterSummary({ sector, electricity, current, gasProvinceSummary }: MapExplorer) {
+  const place = current?.title || 'España';
+  if (sector === 'gas') {
+    const period = gasProvinceSummary.data?.source.period;
+    return period ? `${place} · ${formatNetworkPeriod(period)}` : place;
+  }
+  if (electricity.quarters.isError || electricity.marketers.isError) return 'Revisar carga de datos';
+  return [place, formatShortQuarter(electricity.period), electricity.marketer].filter(Boolean).join(' · ');
+}
+
+function ToolbarPanel({ explorer, compact }: { explorer: MapExplorer; compact: boolean }) {
+  const { sector, electricity } = explorer;
+  const [filtersOpen, setFiltersOpen] = useState(!compact);
+  const [playing, setPlaying] = useState(false);
+  const filterToggle = useRef<HTMLButtonElement>(null);
+  const showsShares = sector === 'electricidad' && electricity.layer === 'market';
+  const territory = (
+    <TerritoryFilters key="territory" explorer={explorer}
+      context={sector === 'gas' ? 'Evidencia provincial histórica; no acredita cobertura municipal ni la red actual.' : undefined} />
+  );
+  const company = sector === 'electricidad' && (
+    <ElectricityControls key="company" electricity={electricity} onPeriodChange={() => setPlaying(false)}
+      companySearch={<MapCompanySearch explorer={explorer} />} />
+  );
   return (
-    <div className={`map-toolbar${filtersOpen ? '' : ' map-filters-collapsed'}`} data-sector={sector}>
+    <div className={`map-toolbar${filtersOpen ? '' : ' map-filters-collapsed'}`} data-sector={sector}
+      data-view={showsShares ? 'shares' : 'zones'}>
       <div className="toolbar-title">
         <h1>
-          {sector === 'electricidad' && electricity.layer === 'market'
+          {showsShares
             ? 'Cuota de una comercializadora'
             : sector === 'gas' ? 'Explorar zonas de gas' : 'Explorar zonas eléctricas'}
         </h1>
-        <p id="estado-periodo">
-          {sector === 'electricidad' && electricity.layer === 'market'
-              ? 'Porcentaje de suministros por comunidad autónoma · límites actuales'
-              : 'Límites actuales · presencias documentadas al elegir provincia'}
-        </p>
+        {showsShares && <p>Porcentaje de suministros por comunidad autónoma</p>}
       </div>
-      {sector === 'electricidad' && <div className="map-toolbar-actions">
-        <div className="map-layer-switch" aria-label="Vista del mapa">
-          <button
-            aria-pressed={electricity.layer === 'distribution'}
-            onClick={() => {
-              setPlaying(false);
-              electricity.change({ layer: 'distribution' });
-            }}
-          >
-            Explorar zonas
-          </button>
-          <button
-            aria-pressed={electricity.layer === 'market'}
-            onClick={() => electricity.change({ layer: 'market' })}
-          >
-            Cuota comercializadora
-          </button>
-        </div>
+      {sector === 'electricidad' && <div className="map-layer-switch" role="group" aria-label="Vista del mapa">
+        <button
+          type="button"
+          aria-pressed={electricity.layer === 'distribution'}
+          onClick={() => {
+            setPlaying(false);
+            electricity.change({ layer: 'distribution' });
+          }}
+        >
+          <span className="switch-detail">Explorar </span>zonas
+        </button>
+        <button
+          type="button"
+          aria-pressed={electricity.layer === 'market'}
+          onClick={() => electricity.change({ layer: 'market' })}
+        >
+          Cuota<span className="switch-detail"> comercializadora</span>
+        </button>
       </div>}
       <button
         type="button"
@@ -63,15 +79,11 @@ export function MapToolbar({ explorer }: { explorer: MapExplorer }) {
           setFiltersOpen((open) => !open);
         }}
       >
-        <span>{filtersOpen ? 'Cerrar filtros' : 'Filtros'}</span>
+        <Icon name={filtersOpen ? 'close' : 'filters'} />
         <span>
-          {sector === 'gas'
-            ? `${explorer.current?.title || 'España'}${explorer.gasProvinceSummary.data ? ` · ${formatNetworkPeriod(explorer.gasProvinceSummary.data.source.period)}` : ''}`
-            : electricity.quarters.isError || electricity.marketers.isError
-            ? 'Revisar carga de datos'
-            : `${explorer.current?.title || 'España'} · ${formatQuarter(electricity.period)}${electricity.marketer ? ` · ${electricity.marketer}` : ''}`}
+          <strong>{filtersOpen ? 'Cerrar filtros' : 'Filtros'}</strong>{' '}
+          <span>{filterSummary(explorer)}</span>
         </span>
-        <span aria-hidden="true">{filtersOpen ? '⌃' : '⌄'}</span>
       </button>
       <div
         id="map-filter-fields"
@@ -87,12 +99,7 @@ export function MapToolbar({ explorer }: { explorer: MapExplorer }) {
           }
         }}
       >
-        {sector === 'electricidad' && <ElectricityControls
-          electricity={electricity}
-          onPeriodChange={() => setPlaying(false)}
-          companySearch={<MapCompanySearch explorer={explorer} />}
-        />}
-        <TerritoryFilters explorer={explorer} context={sector === 'gas' ? 'Evidencia provincial histórica; no acredita cobertura municipal ni la red actual.' : undefined} />
+        {showsShares ? [company, territory] : [territory, company]}
         <button
           type="button"
           className="map-filters-done"
@@ -104,7 +111,7 @@ export function MapToolbar({ explorer }: { explorer: MapExplorer }) {
           Ver mapa
         </button>
       </div>
-      {sector === 'electricidad' && electricity.layer === 'market' && (
+      {showsShares && (
         <PeriodTimeline playing={playing} setPlaying={setPlaying}
           periods={[...(electricity.quarters.data || [])].reverse().map((item) => item.period)}
           period={electricity.period} published={electricity.published}

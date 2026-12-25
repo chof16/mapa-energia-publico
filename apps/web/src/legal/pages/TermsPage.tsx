@@ -6,7 +6,7 @@ export function TermsPage() {
       <p className="eyebrow">Información del proyecto</p>
       <h1>Términos y condiciones</h1>
       <p className="legal-lead">
-        Red energía es un proyecto independiente de código abierto para explorar
+        Energía Abierta es un proyecto independiente de código abierto para explorar
         información sobre electricidad y gas en España.
       </p>
       <section>

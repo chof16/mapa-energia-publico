@@ -26,8 +26,8 @@ export function TerritoryFilters({ explorer, context = 'Mercado: ámbito naciona
                   : parent
                     ? index === 1 ? 'Buscar provincia' : 'Buscar municipio'
                     : index === 1
-                      ? 'Elige primero una comunidad'
-                      : 'Elige primero una provincia'
+                      ? 'Elige comunidad'
+                      : 'Elige provincia'
               }
               onChange={(code) => changeTerritory(level, code)}
             />

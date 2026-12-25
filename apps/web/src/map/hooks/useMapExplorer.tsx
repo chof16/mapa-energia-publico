@@ -37,7 +37,7 @@ export function useMapExplorer() {
   );
   const statusMessage =
     mapStatus === 'missing'
-      ? 'Todavía no está disponible el archivo de límites.'
+      ? 'No se pudo cargar el mapa.'
       : mapStatus === 'ready'
         ? 'Límites oficiales cargados'
         : 'Cargando límites administrativos…';

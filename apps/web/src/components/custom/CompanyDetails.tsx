@@ -20,7 +20,7 @@ export function CompanyDetails({ search, summary, label, children, enabled = tru
   }}>
     {search}
     <div className="company-search-summary"><span id="company-search-context">{summary}</span>{enabled && <button ref={trigger} className="company-details-trigger" type="button"
-      aria-expanded={open} aria-controls="company-data" onClick={() => setOpen(!open)}>{label} <span aria-hidden="true">{open ? '⌃' : '⌄'}</span></button>}</div>
+      aria-expanded={open} aria-controls="company-data" onClick={() => setOpen(!open)}>{label}</button>}</div>
     {status}
     {open && enabled && <div ref={panel} id="company-data" className="company-data" role="region" aria-label="Datos de la comercializadora">{children}</div>}
   </div>;

@@ -81,11 +81,9 @@ export function CanaryInset({ onClick, items }: { onClick: () => void; items?: C
       onClick={onClick}
       aria-label="Explorar Canarias en el mapa principal"
     >
-      <span className="inset-title">
-        Canarias <span aria-hidden="true">↗</span>
-      </span>
+      <span className="inset-title">Canarias</span>
       <span ref={node} className="inset-map" aria-hidden="true" />
-      <span className="inset-caption">Recuadro · IGN/CNIG</span>
+      <span className="inset-caption">Recuadro IGN/CNIG</span>
     </button>
   );
 }

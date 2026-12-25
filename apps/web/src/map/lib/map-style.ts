@@ -138,9 +138,15 @@ export function fitTerritory(
 ) {
   if (!map.getContainer().clientWidth || !map.getContainer().clientHeight)
     return;
-  const compact = map.getContainer().clientHeight < 450;
+  const { clientHeight, clientWidth } = map.getContainer();
+  const overlaysAtBottom = clientWidth <= 700;
   map.fitBounds(bounds, {
-    padding: { top: 40, bottom: compact ? 95 : 180, left: 28, right: 28 },
+    padding: {
+      top: 40,
+      bottom: overlaysAtBottom && clientHeight >= 450 ? 180 : overlaysAtBottom ? 95 : 40,
+      left: 28,
+      right: 28,
+    },
     maxZoom,
     duration: duration,
   });
