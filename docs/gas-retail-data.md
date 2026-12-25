@@ -29,20 +29,44 @@ Comprobación del 25-12-2026:
 - La electricidad no tiene trimestres nuevos en CNMC Data: sigue en
   2011T1–2025T4.
 
-Nombres que necesitan una decisión de identidad antes de importar 2026T2. No se
-ha unido ni normalizado ninguno:
+Nombres de comercializadoras y grupos que hay que revisar antes de importar
+2026T2, comparando las tablas de los boletines de 2026T1 y 2026T2. No se ha unido
+ni normalizado ninguno:
 
-- Solo cambia la capitalización: Energia XXI/Xxi, Repsol LNG/Lng y Baser CUR/Cur.
-- Las tablas de 2026T1 dicen Moeve; las de 2026T2 dicen Cepsa Gas, aunque su
-  texto dice Moeve.
-- Aparecen solo en las tablas de 2026T2: Naturgy Clientes Empresas, Fastlight,
-  On Demand, Creaenergia Eco (clientes), Candela y Loop. Solo en las de 2026T1:
-  Naturgy Iberia y Enilive.
+- Solo cambia la capitalización: Energia XXI/Xxi, Repsol LNG/Lng, Baser CUR/Cur,
+  Grupo BP/Grupo Bp y BP Gas/Bp Gas. En la tabla de ventas por grupos, también
+  BP/Bp, EDP/Edp, BBE/Bbe y STN/Stn.
+- GeoAlternativa/Geoalternativa y TotalEnergies/Totalenergies cambian incluso
+  dentro de un mismo boletín.
+- La tabla mensual de ventas dice Grupo Moeve y Moeve en 2026T1, y Cepsa Gas en
+  2026T2. La tabla de ventas por grupos dice Cepsa en ambos y el texto, Moeve.
+- Aparecen solo en las tablas de 2026T2: Grupo Engie, Grupo Pamesa, Naturgy
+  Clientes Empresas, Fastlight, On Demand, Creaenergia Eco (clientes), Candela y
+  Loop.
+- Aparecen solo en las tablas de 2026T1: Naturgy Iberia, Enilive Iberia, y
+  Domestica y Servigas S. XXI (ventas dentro de Grupo Visalia).
 - Las cifras de junio sugieren un traspaso de clientes de Gas Natural
   Comercializadora a Naturgy Clientes Empresas. No basta para unirlas.
 
 Al transcribir, registrar dos defectos de la fuente: el boletín de 2026T2 corrige
 clientes de marzo de 2026 y su página 5 rotula los meses como enero a marzo.
+
+## Datos provinciales de gas publicados sin importar
+
+Comprobación del 25-12-2026. Son datos anuales, distintos de la serie trimestral
+por comercializadora:
+
+- El Excel
+  [«Estadísticas de gas natural»](https://www.cnmc.es/estadistica/estadisticas-de-gas-natural-15),
+  publicado el 18-12-2026, desglosa por provincia el consumo por peaje (`Tab14`,
+  2021–2025), el consumo por segmento de mercado (`Tab15`, 2009–2025) y los
+  clientes por peaje (`Tab16`, 2021–2025).
+- En CNMC Data, los cinco conjuntos que devuelve la búsqueda «gas provincia»
+  llegan hasta 2020.
+- El proyecto no tiene importador para estas tablas. No identifican
+  distribuidoras, así que no actualizan el mapa de redes de gas.
+- El Excel es de la web de la CNMC, no de CNMC Data: su reutilización queda
+  pendiente de revisión.
 
 ## Contrato de evidencia
 
