@@ -17,7 +17,7 @@ periodo desde 2003T4. Una revisión termina en 2026T1 (90 periodos) o en 2026T2
 (91 periodos); las revisiones anteriores siguen siendo válidas. La preparación
 histórica sigue incompleta.
 
-## Trimestres publicados pendientes de importar
+## Trimestres publicados pendientes de añadir al historial
 
 Comprobación del 25-12-2026:
 
@@ -26,15 +26,25 @@ Comprobación del 25-12-2026:
   ofrece [series en Excel](https://www.cnmc.es/estadisticas?hidtipo=15064) hasta
   junio de 2026. Son páginas web de la CNMC, no conjuntos de CNMC Data.
 - El portal CNMC Data no sirve ese trimestre.
-- El importador ya admite 2026T2, pero el trimestre no está importado: cada
-  revisión contiene el historial completo, así que se añade sobre los archivos
-  privados de la revisión anterior.
+- El importador admite 2026T2. El trimestre no está añadido al historial
+  revisado: cada revisión contiene el historial completo, así que se añade sobre
+  la evidencia de la revisión anterior.
+- Quien prepara un trimestre descarga sus fuentes de la web de la CNMC en la
+  carpeta ignorada `datos/raw/gas-retail/sources/`; no hay que aportarlas a mano.
+  La evidencia revisada de trimestres anteriores no se puede descargar.
+- Hay una revisión local parcial con 2026T1 y 2026T2, transcrita de los dos
+  boletines, con el resto de trimestres en `not_reviewed`. No se debe cargar
+  sobre una base con el historial: pasaría a ser la última revisión y lo
+  ocultaría.
 - La electricidad no tiene trimestres nuevos en CNMC Data: sigue en
   2011T1–2025T4.
 
-Nombres de comercializadoras y grupos que hay que revisar antes de importar
-2026T2, comparando las tablas de los boletines de 2026T1 y 2026T2. No se ha unido
-ni normalizado ninguno:
+Diferencias de nombres entre las tablas de los boletines de 2026T1 y 2026T2. La
+revisión local parcial las trata así: las variantes de capitalización son una
+misma empresa con un nombre canónico; Moeve (2026T1) y Cepsa Gas (2026T2) se unen
+como en la serie «Cepsa Gas / Moeve» que describe la web; los demás nombres
+quedan separados. Los rótulos originales se conservan en las correspondencias. Al
+añadirlas al historial, usar los ID que este ya tenga:
 
 - Solo cambia la capitalización: Energia XXI/Xxi, Repsol LNG/Lng, Baser CUR/Cur,
   Grupo BP/Grupo Bp y BP Gas/Bp Gas. En la tabla de ventas por grupos, también
@@ -53,6 +63,8 @@ ni normalizado ninguno:
 
 Al transcribir, registrar dos defectos de la fuente: el boletín de 2026T2 corrige
 clientes de marzo de 2026 y su página 5 rotula los meses como enero a marzo.
+Además, algunos clientes de junio por comercializadora no coinciden con el Excel
+o no figuran en él; la revisión local lo anota en `review_records`.
 
 Para añadir un trimestre a una revisión ya importada:
 
