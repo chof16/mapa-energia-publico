@@ -35,6 +35,25 @@ Prices, offers, personal data and SIPS are out of scope.
   signature where applicable, schema, and dimension or element limits. Do not
   trust a declared Content-Type. Preserve API, GeoJSON and ingestion validation.
 
+## Board tasks
+
+These rules apply to tasks on the Kanvas board, which run through Kanvas Flow
+with the settings in `kanvas-flow.json`. Keep the board file `kanvas.json` out
+of Git. Other contributions follow [CONTRIBUTING.md](CONTRIBUTING.md).
+
+- Before implementation, the human approves two lists in the task: tests to
+  implement (behaviour, level and what each proves) and flows to test (steps and
+  expected results, including failures). Report the result of every item.
+- Each task has one branch, `tarea/<ID>-<slug>`, created by the flow.
+- Agents commit on that branch and never push or merge.
+- A pull request is opened only after the human accepts the task. It is written
+  in Spanish with the [repository template](.github/pull_request_template.md) and
+  states what was not tested. Pushing and opening it is the dispatcher's step;
+  until the dispatcher can do it, the human does it or asks a session outside the
+  flow to.
+- A human merges the pull request.
+- Marking a task done while an agent works on it stops that agent.
+
 ## Structure
 
 - `apps/web`: React, Vite, strict TypeScript and MapLibre.

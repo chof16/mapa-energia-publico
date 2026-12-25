@@ -1,0 +1,5 @@
+{
+  "base_branch": "origin/main",
+  "parallel": 2,
+  "max_loops": 3
+}
