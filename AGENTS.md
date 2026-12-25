@@ -7,7 +7,8 @@ electricity and gas distributors through a shared map UI. Electricity also has
 retailer statistics, evolution and reference-retailer guidance. Gas currently
 exposes historical distributor network evidence under `/v1/gas/distribution`.
 A separate gas retail data preparation workflow covers monthly clients and
-sales, independent quarterly audits for 2003T4–2026T1, and an independently
+sales, independent quarterly audits for 2003T4–2026T2 (revisions ending in
+2026T1 stay valid), and an independently
 sourced gas CUR catalogue. Its private evidence is not fully audited or cleared
 for redistribution. The separate `/v1/gas/retail` backend serves reviewed-only
 values with audit coverage, and `/v1/gas/reference-marketers` serves dated gas

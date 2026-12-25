@@ -51,7 +51,7 @@ Atrás/Adelante recupera la selección anterior. El mapa de gas sigue limitado a
 sin mapa de comercializadoras ni estadísticas territoriales. Compras sigue pendiente.
 El anexo de redes no permite colorear municipios por código INE.
 
-La auditoría minorista de gas cuenta con 90 periodos (2003T4–2026T1). La interfaz
+La auditoría minorista de gas empieza en 2003T4 y llega hasta 2026T2. La interfaz
 indica la cobertura de la revisión cargada, distinguiendo el resumen trimestral
 de las auditorías de cada fuente y celda. Lo pendiente queda como huecos: nunca
 cero ni interpolación. Los ámbitos de mercado y la geografía

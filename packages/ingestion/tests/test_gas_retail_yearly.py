@@ -21,8 +21,8 @@ from electricity_map_ingestion.gas_retail_yearly import (
 from test_gas_retail import synthetic
 
 
-def reviewed():
-    data = synthetic()
+def reviewed(last_period="2026T1"):
+    data = synthetic(last_period)
     data.update(version=2, source_audits=[], unresolved_observations=[], observation_details=[], review_records=[])
     for audit in data["audits"]:
         audit["source_ids"] = ["synthetic"]
@@ -150,8 +150,8 @@ def csv_file(directory, name, fields, rows):
             writer.writerow(dict.fromkeys(fields, "") | row)
 
 
-def review_files(directory):
-    data = reviewed()
+def review_files(directory, last_period="2026T1"):
+    data = reviewed(last_period)
     base = Evidence.model_validate(synthetic())
     source = base.sources[0]
     provenance = dict(
@@ -215,8 +215,8 @@ def review_files(directory):
                 review_status=r["status"],
                 table_review_status=r["table_review_status"],
                 retailer_coverage=r["retailer_coverage"],
-                monthly_observations="3" if year == 2026 else "0",
-                quarterly_observations="1" if year == 2026 else "0",
+                monthly_observations="3" if r["period"] == "2026T1" else "0",
+                quarterly_observations="1" if r["period"] == "2026T1" else "0",
                 geographic_scope=r["geographic_scope"],
                 notes="Synthetic audit",
             )
@@ -294,6 +294,21 @@ def test_csv_bundle_recalculates_quarters_and_rejects_modified_results(tmp_path)
     rows[1]["value_mwh"] = "999"
     csv_file(tmp_path, path.name, QUARTERLY, rows)
     with pytest.raises(ValueError, match="Quarter mismatch"):
+        prepare(tmp_path, base)
+
+
+@pytest.mark.parametrize("last_period,audits", [("2026T1", 180), ("2026T2", 182)])
+def test_converter_takes_the_history_end_from_the_package(tmp_path, last_period, audits):
+    evidence, _ = prepare(tmp_path, review_files(tmp_path, last_period))
+    assert len(evidence.audits) == audits and max(row.period for row in evidence.audits) == last_period
+
+
+def test_converter_rejects_a_package_with_half_a_quarter(tmp_path):
+    base = review_files(tmp_path, "2026T2")
+    path = tmp_path / "gas_2026_audit.csv"
+    rows, _ = read_csv(path, AUDIT)
+    csv_file(tmp_path, path.name, AUDIT, [r for r in rows if (r["quarter"], r["metric"]) != ("2", "sales")])
+    with pytest.raises(ValueError, match="Missing quarter/metric audit"):
         prepare(tmp_path, base)
 
 

@@ -12,8 +12,86 @@ evidencia se mantienen fuera de Git, con `reuse_status=review_pending`.
 El índice de referencia es el de
 [informes de supervisión del mercado minorista](https://www.cnmc.es/sectores-que-regulamos/energia/informes-supervision-mercado-minorista).
 Un enlace o un informe descargado no acredita que existan valores utilizables.
-La auditoría reserva dos estados independientes para cada uno de los 90 periodos
-entre 2003T4 y 2026T1: clientes y ventas. La preparación histórica sigue incompleta.
+La auditoría reserva dos estados independientes, clientes y ventas, para cada
+periodo desde 2003T4. Una revisión termina en 2026T1 (90 periodos) o en 2026T2
+(91 periodos); las revisiones anteriores siguen siendo válidas. La preparación
+histórica sigue incompleta.
+
+## Trimestres publicados pendientes de añadir al historial
+
+Comprobación del 25-12-2026:
+
+- La CNMC publicó el 03-12-2026 el
+  [boletín de 2026T2](https://www.cnmc.es/expedientes/isde00626) (abril a junio) y
+  ofrece [series en Excel](https://www.cnmc.es/estadisticas?hidtipo=15064) hasta
+  junio de 2026. Son páginas web de la CNMC, no conjuntos de CNMC Data.
+- El portal CNMC Data no sirve ese trimestre.
+- El importador admite 2026T2. El trimestre no está añadido al historial
+  revisado: cada revisión contiene el historial completo, así que se añade sobre
+  la evidencia de la revisión anterior.
+- Quien prepara un trimestre descarga sus fuentes de la web de la CNMC en la
+  carpeta ignorada `datos/raw/gas-retail/sources/`; no hay que aportarlas a mano.
+  La evidencia revisada de trimestres anteriores no se puede descargar.
+- Hay una revisión local parcial con 2026T1 y 2026T2, transcrita de los dos
+  boletines, con el resto de trimestres en `not_reviewed`. No se debe cargar
+  sobre una base con el historial: pasaría a ser la última revisión y lo
+  ocultaría.
+- La electricidad no tiene trimestres nuevos en CNMC Data: sigue en
+  2011T1–2025T4.
+
+Diferencias de nombres entre las tablas de los boletines de 2026T1 y 2026T2. La
+revisión local parcial las trata así: las variantes de capitalización son una
+misma empresa con un nombre canónico; Moeve (2026T1) y Cepsa Gas (2026T2) se unen
+como en la serie «Cepsa Gas / Moeve» que describe la web; los demás nombres
+quedan separados. Los rótulos originales se conservan en las correspondencias. Al
+añadirlas al historial, usar los ID que este ya tenga:
+
+- Solo cambia la capitalización: Energia XXI/Xxi, Repsol LNG/Lng, Baser CUR/Cur,
+  Grupo BP/Grupo Bp y BP Gas/Bp Gas. En la tabla de ventas por grupos, también
+  BP/Bp, EDP/Edp, BBE/Bbe y STN/Stn.
+- GeoAlternativa/Geoalternativa y TotalEnergies/Totalenergies cambian incluso
+  dentro de un mismo boletín.
+- La tabla mensual de ventas dice Grupo Moeve y Moeve en 2026T1, y Cepsa Gas en
+  2026T2. La tabla de ventas por grupos dice Cepsa en ambos y el texto, Moeve.
+- Aparecen solo en las tablas de 2026T2: Grupo Engie, Grupo Pamesa, Naturgy
+  Clientes Empresas, Fastlight, On Demand, Creaenergia Eco (clientes), Candela y
+  Loop.
+- Aparecen solo en las tablas de 2026T1: Naturgy Iberia, Enilive Iberia, y
+  Domestica y Servigas S. XXI (ventas dentro de Grupo Visalia).
+- Las cifras de junio sugieren un traspaso de clientes de Gas Natural
+  Comercializadora a Naturgy Clientes Empresas. No basta para unirlas.
+
+Al transcribir, registrar dos defectos de la fuente: el boletín de 2026T2 corrige
+clientes de marzo de 2026 y su página 5 rotula los meses como enero a marzo.
+Además, algunos clientes de junio por comercializadora no coinciden con el Excel
+o no figuran en él; la revisión local lo anota en `review_records`.
+
+Para añadir un trimestre a una revisión ya importada:
+
+1. Partir de su evidencia, que incluye las correcciones posteriores al paquete
+   CSV; la base de datos la guarda en `gas_retail_loads.evidence_json`.
+2. Guardar el PDF nuevo en `sources/` y darlo de alta en `sources`.
+3. Añadir las auditorías del trimestre (`audits` y `source_audits`), sus celdas
+   (`observations` y `observation_details`) y las correspondencias. Los nombres
+   ya revisados usan su ID existente; las empresas nuevas, una entidad nueva.
+4. Ejecutar la importación sin `--identities`, primero con `--dry-run`.
+
+## Datos provinciales de gas publicados sin importar
+
+Comprobación del 25-12-2026. Son datos anuales, distintos de la serie trimestral
+por comercializadora:
+
+- El Excel
+  [«Estadísticas de gas natural»](https://www.cnmc.es/estadistica/estadisticas-de-gas-natural-15),
+  publicado el 18-12-2026, desglosa por provincia el consumo por peaje (`Tab14`,
+  2021–2025), el consumo por segmento de mercado (`Tab15`, 2009–2025) y los
+  clientes por peaje (`Tab16`, 2021–2025).
+- En CNMC Data, los cinco conjuntos que devuelve la búsqueda «gas provincia»
+  llegan hasta 2020.
+- El proyecto no tiene importador para estas tablas. No identifican
+  distribuidoras, así que no actualizan el mapa de redes de gas.
+- El Excel es de la web de la CNMC, no de CNMC Data: su reutilización queda
+  pendiente de revisión.
 
 ## Contrato de evidencia
 
@@ -62,7 +140,7 @@ tabla numérica tampoco acredita continuidad societaria: una correspondencia
 
 `gas_retail_source_audits` conserva las revisiones alternativas y distingue
 `table_review_status` de `retailer_coverage`. La tabla anterior
-`gas_retail_audits` mantiene 180 resúmenes conservadores: no marca un periodo como
+`gas_retail_audits` mantiene dos resúmenes conservadores por periodo: no marca un periodo como
 revisado si alguna fuente o cobertura está pendiente. Hasta adaptar el backend
 a auditorías por fuente, esos resúmenes pueden ocultar una tabla revisada cuando
 coexiste con otra parcial; no autorizan publicar esta última.
