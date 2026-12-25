@@ -7,6 +7,7 @@ import type {
   SymbolLayerSpecification,
 } from 'maplibre-gl';
 import { Protocol } from 'pmtiles';
+import { isCompactViewport } from '../hooks/useMapLayout';
 import { territoryLevels } from './territories';
 import type { TerritoryBounds } from './territories';
 export const TILE_URL =
@@ -130,23 +131,30 @@ export function geometryLayers(): LayerSpecification[] {
   ];
 }
 
+function overlayPadding(container: HTMLElement) {
+  const { clientHeight } = container;
+  if (isCompactViewport()) {
+    if (clientHeight >= 450) return { top: 40, bottom: 180, left: 28, right: 28 };
+    if (clientHeight >= 300) return { top: 40, bottom: 95, left: 28, right: 28 };
+    const bottomSheet = container.parentElement?.querySelector('.province-evidence');
+    return { top: 16, bottom: bottomSheet ? 72 : 16, left: 28, right: 28 };
+  }
+  const sidePanel = container.parentElement?.querySelector<HTMLElement>('.province-evidence:not(.province-prompt)');
+  if (!sidePanel) return { top: 40, bottom: 40, left: 28, right: 28 };
+  return { top: 40, bottom: 40, left: sidePanel.offsetLeft + sidePanel.offsetWidth + 16, right: 76 };
+}
+
 export function fitTerritory(
   map: MapLibreMap,
   bounds: TerritoryBounds,
   duration = 650,
   maxZoom = 5.6,
 ) {
-  if (!map.getContainer().clientWidth || !map.getContainer().clientHeight)
+  const container = map.getContainer();
+  if (!container.clientWidth || !container.clientHeight)
     return;
-  const { clientHeight, clientWidth } = map.getContainer();
-  const overlaysAtBottom = clientWidth <= 700;
   map.fitBounds(bounds, {
-    padding: {
-      top: 40,
-      bottom: overlaysAtBottom && clientHeight >= 450 ? 180 : overlaysAtBottom ? 95 : 40,
-      left: 28,
-      right: 28,
-    },
+    padding: overlayPadding(container),
     maxZoom,
     duration: duration,
   });

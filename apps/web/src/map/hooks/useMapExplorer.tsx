@@ -55,6 +55,8 @@ export function useMapExplorer() {
   const gasDistributionEnabled = sector === 'gas';
   const gasProvinceSummary = useGasProvinceSummary(gasDistributionEnabled);
   const activeSummary = sector === 'gas' ? gasProvinceSummary : provinceSummary;
+  const panelBesideSelection = (distributionEnabled || gasDistributionEnabled)
+    && selection.some((item) => item.level === 'provincias');
 
   useEffect(() => {
     const map = mapRef.current;
@@ -148,7 +150,7 @@ export function useMapExplorer() {
     } else {
       fitTerritory(map, view === 'canarias' ? canaryBounds : mainlandBounds);
     }
-  }, [catalog, mapStatus, current, view]);
+  }, [catalog, mapStatus, current, view, panelBesideSelection]);
 
   function changeTerritory(level: TerritoryLevel, code: string) {
     if (code) {

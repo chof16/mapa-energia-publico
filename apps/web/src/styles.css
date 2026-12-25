@@ -50,7 +50,6 @@ summary { cursor: pointer; }
 .site-footer a { display: inline-flex; align-items: center; min-height: 36px; color: var(--green); text-underline-offset: 3px; }
 @media (max-width: 640px) {
   .site-footer { padding-top: 8px; }
-  .site-footer a { min-height: 44px; }
 }
 
 /* Navigation preserves the brand and route labels. */
@@ -129,14 +128,10 @@ summary { cursor: pointer; }
   .brand { font-size: 17px; gap: 8px; }
   .main-nav { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; justify-content: space-between; gap: 8px; }
   .sector-switch { grid-column: 2; grid-row: 1; width: 168px; }
-  .sector-switch a { min-height: 44px; padding: 6px 8px; }
+  .sector-switch a { padding: 6px 8px; }
   .toolbar-title h1 { font-size: 18px; }
-  .selector-input-wrap input { font-size: 16px; padding-right: 50px; }
-  .selector-input-wrap button { width: 44px; }
-  .selector-input-wrap .selector-clear { right: 46px; }
-  .selector-input-wrap:has(.selector-clear) input { padding-right: 94px; }
+  .selector-input-wrap input { font-size: 16px; }
   .selector-options [role='option'] { font-size: 14px; }
-  .app-shell button.retry-button { min-height: 44px; }
 }
 @media (max-width: 380px) {
   :root { --gutter: 12px; }
@@ -144,6 +139,21 @@ summary { cursor: pointer; }
   .brand-mark { width: 24px; height: 24px; }
   .sector-switch { width: 144px; }
   .sector-switch a { padding-inline: 4px; font-size: var(--text-small); }
+}
+@media (pointer: coarse), (max-width: 700px) {
+  .main-nav a, .site-footer a { justify-content: center; min-width: 44px; min-height: 44px; }
+  .sector-switch a { min-height: 44px; }
+  .selector-input-wrap input { padding-right: 50px; }
+  .selector-input-wrap:has(.selector-clear) input { padding-right: 94px; }
+  .selector-input-wrap button { top: 0; bottom: 0; width: 44px; }
+  .selector-input-wrap .selector-clear { right: 46px; }
+  .app-shell button.retry-button { min-height: 44px; }
+}
+@media (max-height: 500px) and (min-width: 640px) {
+  .topbar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 12px; padding-top: 0; }
+  .main-nav { grid-column: 2; grid-row: 1; justify-self: center; gap: 12px; }
+  .main-nav a { padding-inline: 2px; }
+  .sector-switch { grid-column: 3; grid-row: 1; width: 168px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

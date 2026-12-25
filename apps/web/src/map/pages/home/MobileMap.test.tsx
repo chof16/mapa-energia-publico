@@ -49,11 +49,48 @@ describe('compact map workspace', () => {
     expect(legendContent).not.toBeVisible();
     expect(legend).toHaveFocus();
 
+    const filters = screen.getByRole('button', { name: /^Filtros/ });
+    fireEvent.click(filters);
+    expect(filters).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(filters, { key: 'Escape' });
+    expect(filters).toHaveAttribute('aria-expanded', 'false');
+    expect(filters).toHaveFocus();
+
+    fireEvent.click(filters);
+    const community = screen.getByRole('combobox', { name: 'Comunidad autónoma' });
+    act(() => community.focus());
+    fireEvent.keyDown(community, { key: 'Escape' });
+    expect(community).toHaveAttribute('aria-expanded', 'false');
+    expect(filters).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(community, { key: 'Escape' });
+    expect(filters).toHaveAttribute('aria-expanded', 'false');
+    expect(filters).toHaveFocus();
+
     fireEvent.click(screen.getByRole('button', { name: /^Filtros/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Ver mapa' }));
     expect(screen.getByRole('button', { name: /^Filtros/ })).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(screen.getByRole('button', { name: 'Explorar Canarias en el mapa principal' }));
     expect(new URLSearchParams(router.state.location.search).get('view')).toBe('canary_islands');
+    expect(MapBoundary.instances).toHaveLength(2);
+  });
+
+  it.each(['/?sector=gas&province=28', '/?province=28'])('closes open panels when a phone rotates on %s', async (entry) => {
+    viewport(390, 844);
+    if (!entry.includes('sector=gas')) mockProvinceResponse();
+    renderRoute(createMemoryRouter(appRoutes, { initialEntries: [entry] }));
+    await screen.findByRole('button', { name: /Distribuidoras Madrid · 28 Ver detalles/ });
+    const toggles = () => [
+      screen.getByRole('button', { name: /filtros/i }),
+      screen.getByRole('button', { name: /leyenda/i }),
+      screen.getByRole('button', { name: /Distribuidoras Madrid · 28/ }),
+    ];
+
+    for (const [width, height] of [[844, 390], [390, 844]]) {
+      toggles().forEach((toggle) => fireEvent.click(toggle));
+      toggles().forEach((toggle) => expect(toggle).toHaveAttribute('aria-expanded', 'true'));
+      viewport(width, height);
+      toggles().forEach((toggle) => expect(toggle).toHaveAttribute('aria-expanded', 'false'));
+    }
     expect(MapBoundary.instances).toHaveLength(2);
   });
 

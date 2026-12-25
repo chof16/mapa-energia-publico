@@ -2,14 +2,15 @@ import { useId, useRef, type ReactNode } from 'react';
 import { Icon } from '../../components/custom/Icon';
 import { useResettableState } from '../../components/custom/useResettableState';
 import type { Territory } from '../../map/interfaces/territory';
-import { useCompactMap } from '../../map/hooks/useCompactMap';
+import { useMapLayout } from '../../map/hooks/useMapLayout';
 import '../styles.css';
 
 export function ProvinceEvidencePanel({ province, label, sector, scope, prompt, children }: {
   province?: Territory; label: string; sector: string; scope: string; prompt: ReactNode; children: ReactNode;
 }) {
-  const compact = useCompactMap();
-  const [expanded, setExpanded] = useResettableState(false, `${province?.code}-${compact}`);
+  const layout = useMapLayout();
+  const compact = layout !== 'wide';
+  const [expanded, setExpanded] = useResettableState(false, `${province?.code}-${layout}`);
   const toggle = useRef<HTMLButtonElement>(null);
   const contentId = useId();
   return <aside className={`province-evidence${province ? '' : ' province-prompt'}`} aria-label={label}

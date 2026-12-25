@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ChoiceSelector } from '../../components/custom/ChoiceSelector';
 import { Icon } from '../../components/custom/Icon';
-import { formatQuarter } from '../../electricity/lib/electricity-format';
+import { formatQuarter, formatShortQuarter } from '../../electricity/lib/electricity-format';
 
 const SPEEDS = [
   { code: '3600', title: '0,5×' },
@@ -136,7 +136,7 @@ export function PeriodTimeline({
           <Icon name="chevronLeft" />
         </button>
         <div className="timeline-track">
-          <span>{published ? formatQuarter(period) : 'Sin periodo publicado'}</span>
+          <span>{published ? formatShortQuarter(period) : 'Sin periodo publicado'}</span>
           <input
             type="range"
             min={0}

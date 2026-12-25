@@ -125,6 +125,25 @@
   .map-home { top: 12px; right: 12px; padding: 0; }
   .map-home span { display: none; }
 }
+@media (max-width: 380px) {
+  .timeline-track > span { line-height: 1.2; white-space: normal; }
+}
+@media (max-height: 500px) and (min-width: 640px) {
+  .map-toolbar { grid-template-columns: auto minmax(160px, 220px) minmax(0, 1fr); padding-block: 6px; }
+  .map-toolbar[data-sector='electricidad'] .toolbar-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .map-toolbar[data-sector='gas'] .toolbar-title { grid-column: 1; }
+  .map-filters-toggle { grid-column: 2; }
+  .switch-detail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .map-layer-switch button { position: relative; padding-inline: 12px; }
+  .period-timeline { grid-column: 3; }
+  .period-timeline-controls { gap: 4px; }
+  .period-timeline-controls button.timeline-play { min-width: 44px; }
+  .timeline-play > span { display: none; }
+}
+@media (max-height: 500px) and (min-width: 640px) and (max-width: 899px) {
+  .map-toolbar[data-view='shares'] { grid-template-columns: auto auto minmax(0, 1fr); }
+  .map-toolbar[data-view='shares'] .map-filters-toggle > span > span { display: none; }
+}
 @media (max-width: 700px), (max-height: 600px) {
   .map-legend { padding: 0 var(--gutter); }
   .map-legend-toggle { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--green); font-size: var(--text-body); }
@@ -138,4 +157,17 @@
 @media (max-height: 600px) {
   .canarias-inset { min-height: 44px; }
   .inset-map, .inset-caption { display: none; }
+  .map-home { top: 12px; right: 12px; padding: 0; }
+  .map-home span { display: none; }
+  .map-wrap .maplibregl-ctrl-top-right { top: 12px; right: 64px; }
+  .map-wrap .maplibregl-ctrl-group { display: flex; }
+  .map-wrap .maplibregl-ctrl-group button + button { border-top: 0; border-left: 1px solid var(--line); }
+}
+@media (pointer: coarse), (max-width: 700px) {
+  .map-layer-switch button { min-height: 44px; }
+  .period-timeline { grid-template-columns: minmax(0, 1fr) 88px; }
+  .timeline-track input { height: 44px; }
+  .period-timeline .timeline-speed .selector-input-wrap input { padding: 8px 44px 8px 8px; }
+  .period-timeline .timeline-speed .selector-toggle { width: 44px; }
+  .maplibregl-ctrl-attrib-button::after { content: ''; position: absolute; inset: -10px; }
 }

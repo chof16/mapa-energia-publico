@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { Icon } from '../../components/custom/Icon';
 import { useResettableState } from '../../components/custom/useResettableState';
-import { useCompactMap } from '../hooks/useCompactMap';
+import { useMapLayout } from '../hooks/useMapLayout';
 import { ElectricityControls } from '../../electricity/components/ElectricityControls';
 import { formatShortQuarter } from '../../electricity/lib/electricity-format';
 import type { MapExplorer } from '../interfaces/map-explorer';
@@ -22,9 +22,10 @@ function filterSummary({ sector, electricity, current, gasProvinceSummary }: Map
 
 export function MapToolbar({ explorer }: { explorer: MapExplorer }) {
   const { sector, electricity } = explorer;
-  const compact = useCompactMap(1099);
-  const [filtersOpen, setFiltersOpen] = useResettableState(!compact, compact);
-  const [playing, setPlaying] = useResettableState(false, compact);
+  const layout = useMapLayout(1099);
+  const compact = layout !== 'wide';
+  const [filtersOpen, setFiltersOpen] = useResettableState(!compact, layout);
+  const [playing, setPlaying] = useResettableState(false, layout);
   const filterToggle = useRef<HTMLButtonElement>(null);
   const showsShares = sector === 'electricidad' && electricity.layer === 'market';
   const territory = (

@@ -1,11 +1,12 @@
 import { useId, useRef, type ReactNode } from 'react';
 import { Icon } from '../../components/custom/Icon';
 import { useResettableState } from '../../components/custom/useResettableState';
-import { useCompactMap } from '../hooks/useCompactMap';
+import { useMapLayout } from '../hooks/useMapLayout';
 
 export function MapLegend({ children }: { children: ReactNode }) {
-  const compact = useCompactMap();
-  const [expanded, setExpanded] = useResettableState(false, compact);
+  const layout = useMapLayout();
+  const compact = layout !== 'wide';
+  const [expanded, setExpanded] = useResettableState(false, layout);
   const toggle = useRef<HTMLButtonElement>(null);
   const contentId = useId();
   return <div className="map-legend" onKeyDown={(event) => {
