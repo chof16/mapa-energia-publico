@@ -162,7 +162,10 @@ behavior.
   CNMC Data and other CNMC sources retain independent reuse conditions.
 
 - Install gas retail tables explicitly with `ingest-gas-retail`, using a bounded,
-  reviewed local evidence JSON and hash-verified source files. Keep immutable
+  reviewed local evidence JSON and hash-verified source files. The only exception
+  is a lost file named with `--missing-source`, whose whole record is identical to
+  the one in a hash-checked base revision; the new revision records that it was not
+  checked again. Never widen this or use it by default. Keep immutable
   loads, original monthly observations, source pages, names, units and audit
   statuses. Clients use only the final month; sales require all three months.
   Preserve zero, missing, suppressed, source-error and exclusive upper bounds

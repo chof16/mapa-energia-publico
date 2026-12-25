@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import sqlite3
+from contextlib import closing
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
@@ -343,6 +344,10 @@ def read_json_object(path: Path) -> dict:
         raise ValueError("Evidence size limit")
     with path.open("rb") as stream:
         body = stream.read(MAX_BYTES + 1)
+    return parse_json_object(body)
+
+
+def parse_json_object(body: bytes) -> dict:
     if len(body) > MAX_BYTES or not body.lstrip().startswith(b"{"):
         raise ValueError("Expected a bounded JSON object")
     # Bound nesting and structural elements before entering the JSON decoder.
@@ -379,9 +384,13 @@ def read_evidence(path: Path) -> Evidence:
     return Evidence.model_validate(read_json_object(path))
 
 
-def verify_sources(evidence: Evidence, directory: Path) -> None:
+def verify_sources(evidence: Evidence, directory: Path, may_be_missing: frozenset[str] = frozenset()) -> list[Source]:
+    unchecked = []
     for source in evidence.sources:
         path = directory / source.file_name
+        if source.source_id in may_be_missing and not path.is_symlink() and not path.exists():
+            unchecked.append(source)
+            continue
         if path.is_symlink() or path.stat().st_size != source.byte_size:
             raise ValueError("Source size mismatch or symlink")
         with path.open("rb") as stream:
@@ -393,6 +402,60 @@ def verify_sources(evidence: Evidence, directory: Path) -> None:
                 raise ValueError("Invalid PDF signature/trailer")
         elif not body.lstrip().lower().startswith((b"<!doctype html", b"<html")):
             raise ValueError("Invalid HTML signature")
+    return unchecked
+
+
+def require_sqlite(database: Path) -> None:
+    with database.open("rb") as stream:
+        if not 16 <= database.stat().st_size <= 20 * 1024**3 or stream.read(16) != b"SQLite format 3\x00":
+            raise ValueError("Invalid SQLite destination")
+
+
+def stored_revision(database: Path, load_id: str) -> Evidence:
+    missing = ValueError("Base revision is not in the target database")
+    if not database.is_file():
+        raise missing
+    require_sqlite(database)
+    with closing(sqlite3.connect(f"{database.resolve().as_uri()}?mode=ro", uri=True)) as connection:
+        row = connection.execute("SELECT evidence_json FROM gas_retail_loads WHERE load_id=?", (load_id,)).fetchone()
+    if row is None:
+        raise missing
+    return Evidence.model_validate(parse_json_object(row[0].encode()))
+
+
+def read_base_revision(load_id: str, evidence_path: Path | None, database: Path) -> Evidence:
+    base = read_evidence(evidence_path) if evidence_path else stored_revision(database, load_id)
+    if gas_retail_store.revision_id(base) != load_id:
+        raise ValueError("Base revision does not match its load_id")
+    return base
+
+
+def require_unchanged_sources(evidence: Evidence, base: Evidence, source_ids: frozenset[str]) -> None:
+    current = {row.source_id: row for row in evidence.sources}
+    reviewed = {row.source_id: row for row in base.sources}
+    for source_id in sorted(source_ids):
+        if source_id not in current or current[source_id] != reviewed.get(source_id):
+            raise ValueError(f"Source {source_id} can only be missing if identical to the base revision's")
+
+
+def record_unchecked_sources(evidence: Evidence, unchecked: list[Source], base_load_id: str) -> Evidence:
+    if not unchecked:
+        return evidence
+    records = {row.record_id: row.model_dump() for row in evidence.review_records}
+    for source in unchecked:
+        record_id = "unchecked-source-" + hashlib.sha256(source.source_id.encode()).hexdigest()[:32]
+        payload = {
+            "source_id": source.source_id,
+            "source_sha256": source.sha256,
+            "base_load_id": base_load_id,
+            "note": "File missing at import: not checked again. Record identical to the base revision's.",
+        }
+        records[record_id] = {
+            "record_id": record_id,
+            "category": "issue",
+            "payload_json": json.dumps(payload, sort_keys=True),
+        }
+    return Evidence.model_validate({**evidence.model_dump(), "review_records": list(records.values())})
 
 
 def require_company_identities(evidence: Evidence) -> None:
@@ -404,9 +467,7 @@ def require_company_identities(evidence: Evidence) -> None:
 def ingest(evidence: Evidence, database: Path) -> str:
     require_company_identities(evidence)
     if database.exists():
-        with database.open("rb") as stream:
-            if not 16 <= database.stat().st_size <= 20 * 1024**3 or stream.read(16) != b"SQLite format 3\x00":
-                raise ValueError("Invalid SQLite destination")
+        require_sqlite(database)
     database.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(database)
     try:
@@ -435,13 +496,28 @@ def main() -> None:
     parser.add_argument("--database", type=Path, required=True)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--identities", type=Path, help="Explicit cross-report company identity review")
+    parser.add_argument(
+        "--missing-source",
+        action="append",
+        default=[],
+        help="Source ID whose file may be absent if its record is identical to the base revision's",
+    )
+    parser.add_argument("--base-load-id", help="Already reviewed revision that vouches for --missing-source")
+    parser.add_argument("--base-evidence", type=Path, help="Evidence file of the base revision, if not in --database")
     args = parser.parse_args()
+    if bool(args.missing_source) != bool(args.base_load_id) or (args.base_evidence and not args.missing_source):
+        parser.error("--missing-source needs --base-load-id, and the base options are only for --missing-source")
     evidence = read_evidence(args.evidence)
-    verify_sources(evidence, args.sources_dir)
+    may_be_missing = frozenset(args.missing_source)
+    if may_be_missing:
+        base = read_base_revision(args.base_load_id, args.base_evidence, args.database)
+        require_unchanged_sources(evidence, base, may_be_missing)
+    unchecked = verify_sources(evidence, args.sources_dir, may_be_missing)
     if args.identities:
         from electricity_map_ingestion.gas_retail_identity import read_registry, reconcile
 
         evidence = reconcile(evidence, read_registry(args.identities))
+    evidence = record_unchecked_sources(evidence, unchecked, args.base_load_id)
     require_company_identities(evidence)
     load_id = gas_retail_store.revision_id(evidence) if args.dry_run else ingest(evidence, args.database)
     print(
@@ -453,6 +529,7 @@ def main() -> None:
                 "unresolved_months": len(evidence.unresolved_observations),
                 "source_audits": len(evidence.source_audits),
                 "audits": len(evidence.audits),
+                "unchecked_sources": [source.source_id for source in unchecked],
                 "complete": False,
             }
         )

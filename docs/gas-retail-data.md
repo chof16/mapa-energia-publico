@@ -17,7 +17,7 @@ periodo desde 2003T4. Una revisión termina en 2026T1 (90 periodos) o en 2026T2
 (91 periodos); las revisiones anteriores siguen siendo válidas. La preparación
 histórica sigue incompleta.
 
-## Trimestres publicados pendientes de añadir al historial
+## Incorporación de 2026T2 y trimestres pendientes
 
 Comprobación del 25-12-2026:
 
@@ -26,25 +26,35 @@ Comprobación del 25-12-2026:
   ofrece [series en Excel](https://www.cnmc.es/estadisticas?hidtipo=15064) hasta
   junio de 2026. Son páginas web de la CNMC, no conjuntos de CNMC Data.
 - El portal CNMC Data no sirve ese trimestre.
-- El importador admite 2026T2. El trimestre no está añadido al historial
-  revisado: cada revisión contiene el historial completo, así que se añade sobre
-  la evidencia de la revisión anterior.
+- El trimestre 2026T2 se añade al historial revisado en una revisión local, sobre
+  la evidencia de la revisión anterior, que se conserva sin cambios. Cargarla en
+  PostgreSQL es un paso aparte y explícito.
 - Quien prepara un trimestre descarga sus fuentes de la web de la CNMC en la
   carpeta ignorada `datos/raw/gas-retail/sources/`; no hay que aportarlas a mano.
   La evidencia revisada de trimestres anteriores no se puede descargar.
-- Hay una revisión local parcial con 2026T1 y 2026T2, transcrita de los dos
-  boletines, con el resto de trimestres en `not_reviewed`. No se debe cargar
-  sobre una base con el historial: pasaría a ser la última revisión y lo
-  ocultaría.
+- La página de la CNMC sobre comercializadores de último recurso ha cambiado
+  desde que se revisó y no se dispone del archivo original. La revisión lo indica
+  y conserva su registro anterior (ver [fuentes ausentes](#fuentes-ausentes)).
+- Hay además una revisión local parcial con 2026T1 y 2026T2, con el resto de
+  trimestres en `not_reviewed`. No se debe cargar sobre una base con el
+  historial: pasaría a ser la última revisión y lo ocultaría.
 - La electricidad no tiene trimestres nuevos en CNMC Data: sigue en
   2011T1–2025T4.
 
-Diferencias de nombres entre las tablas de los boletines de 2026T1 y 2026T2. La
-revisión local parcial las trata así: las variantes de capitalización son una
-misma empresa con un nombre canónico; Moeve (2026T1) y Cepsa Gas (2026T2) se unen
-como en la serie «Cepsa Gas / Moeve» que describe la web; los demás nombres
-quedan separados. Los rótulos originales se conservan en las correspondencias. Al
-añadirlas al historial, usar los ID que este ya tenga:
+Nombres en las tablas del boletín de 2026T2. Cada rótulo usa el ID que el
+historial da al mismo rótulo en 2026T1, sin distinguir mayúsculas, y los rótulos
+originales se conservan en las correspondencias. Las uniones que no son de
+capitalización son:
+
+- Cepsa Gas usa la serie «Cepsa Gas / Moeve», que en 2026T1 figura como Moeve.
+  El boletín de 2026T2 no imprime un subtotal de grupo para ella.
+- «Resto» usa la categoría con el umbral de la nota al pie de su tabla: una para
+  clientes y otra para ventas.
+- Grupo Engie y On Demand usan los ID que el historial ya tenía.
+- Candela, Creaenergia Eco, Fastlight, Loop, Naturgy Clientes Empresas y Grupo
+  Pamesa son entradas nuevas, sin unión con ningún otro nombre.
+
+Otras diferencias entre los dos boletines:
 
 - Solo cambia la capitalización: Energia XXI/Xxi, Repsol LNG/Lng, Baser CUR/Cur,
   Grupo BP/Grupo Bp y BP Gas/Bp Gas. En la tabla de ventas por grupos, también
@@ -61,10 +71,11 @@ añadirlas al historial, usar los ID que este ya tenga:
 - Las cifras de junio sugieren un traspaso de clientes de Gas Natural
   Comercializadora a Naturgy Clientes Empresas. No basta para unirlas.
 
-Al transcribir, registrar dos defectos de la fuente: el boletín de 2026T2 corrige
-clientes de marzo de 2026 y su página 5 rotula los meses como enero a marzo.
-Además, algunos clientes de junio por comercializadora no coinciden con el Excel
-o no figuran en él; la revisión local lo anota en `review_records`.
+El boletín de 2026T2 tiene dos particularidades, anotadas en `review_records`:
+corrige clientes de marzo de 2026 por grupos, sin crear observaciones, de modo que
+2026T1 conserva sus cifras; y su página 5 rotula los meses como enero a marzo.
+Además, algunos clientes de junio por comercializadora y los totales mensuales de
+clientes no coinciden con el Excel de la CNMC.
 
 Para añadir un trimestre a una revisión ya importada:
 
@@ -75,6 +86,26 @@ Para añadir un trimestre a una revisión ya importada:
    (`observations` y `observation_details`) y las correspondencias. Los nombres
    ya revisados usan su ID existente; las empresas nuevas, una entidad nueva.
 4. Ejecutar la importación sin `--identities`, primero con `--dry-run`.
+
+### Fuentes ausentes
+
+La importación comprueba el archivo de todas las fuentes. La única excepción es
+una fuente ya revisada cuyo archivo se ha perdido y no se puede volver a
+descargar igual, como una página web que ha cambiado. Quien importa la nombra con
+su ID, una vez por fuente, e indica la revisión que la respalda:
+
+```sh
+uv run --package electricity-map-ingestion ingest-gas-retail --evidence datos/raw/gas-retail/evidence.json --sources-dir datos/raw/gas-retail/sources --database datos/gas-retail.sqlite --missing-source "$SOURCE_ID" --base-load-id "$BASE_LOAD_ID" --base-evidence datos/raw/gas-retail/base-evidence.json
+```
+
+- Sin `--base-evidence`, la revisión base debe estar ya importada en
+  `--database`. En ambos casos su contenido debe reproducir `--base-load-id`.
+- El registro completo de la fuente debe ser idéntico al de la base. No se
+  sustituye por la versión actual de la página.
+- Un archivo presente pero distinto, una fuente ausente no nombrada y una fuente
+  que no esté en la base se rechazan sin escribir nada.
+- La nueva revisión anota en `review_records` que la fuente no se ha comprobado
+  de nuevo, por lo que su `load_id` difiere del de la evidencia sin esa nota.
 
 ## Datos provinciales de gas publicados sin importar
 
