@@ -189,12 +189,8 @@ class ReviewRecord(Contract):
 
 
 def periods(end: str = HISTORY_ENDS[-1]) -> list[str]:
-    return [
-        period
-        for year in range(2003, 2027)
-        for quarter in range(1, 5)
-        if "2003T4" <= (period := f"{year}T{quarter}") <= end
-    ]
+    quarters = (f"{year}T{quarter}" for year in range(2003, 2027) for quarter in range(1, 5))
+    return [period for period in quarters if "2003T4" <= period <= end]
 
 
 class Evidence(Contract):
