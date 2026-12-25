@@ -19,7 +19,7 @@ from pydantic import ValidationError
 from scripts.export_gas_retail_postgres import copy_field, export, literal
 
 
-def synthetic() -> dict:
+def synthetic(last_period: str = "2026T1") -> dict:
     return {
         "version": 1,
         "reviewed_on": "2026-10-29",
@@ -67,7 +67,7 @@ def synthetic() -> dict:
                 "pages": [1] if period == "2026T1" else [],
                 "note": "Synthetic audit.",
             }
-            for period in periods()
+            for period in periods(last_period)
             for metric in ("clients", "sales")
         ],
         "observations": [
@@ -141,14 +141,76 @@ def test_bounded_sales_and_error_provenance():
         aggregate_quarter("2026T1", "clients", [rows[-1], rows[-1]])
 
 
-def test_all_90_independent_audits_and_explicit_mappings():
-    data = synthetic()
-    assert len(periods()) == 90 and periods()[0] == "2003T4" and periods()[-1] == "2026T1"
-    assert len(Evidence.model_validate(data).audits) == 180
-    invalid = copy.deepcopy(data)
-    invalid["audits"].pop()
+def test_history_ends_at_2026t2_and_needs_182_audits():
+    assert len(periods()) == 91 and periods()[0] == "2003T4" and periods()[-1] == "2026T2"
+    assert len(Evidence.model_validate(synthetic("2026T2")).audits) == 182
+
+
+def test_earlier_history_ending_2026t1_stays_valid():
+    assert len(periods("2026T1")) == 90 and periods("2026T1")[-1] == "2026T1"
+    assert len(Evidence.model_validate(synthetic("2026T1")).audits) == 180
+
+
+@pytest.mark.parametrize(
+    "last_period,dropped",
+    [
+        ("2026T1", ("2026T1", "sales")),
+        ("2026T2", ("2026T2", "sales")),
+        ("2026T2", ("2026T1", "clients")),
+        ("2025T4", None),
+    ],
+)
+def test_reject_incomplete_audit_history(last_period, dropped):
+    data = synthetic("2026T2")
+    data["audits"] = [
+        row for row in data["audits"] if row["period"] <= last_period and (row["period"], row["metric"]) != dropped
+    ]
+    data["observations"] = []
     with pytest.raises(ValidationError):
-        Evidence.model_validate(invalid)
+        Evidence.model_validate(data)
+
+
+def test_second_quarter_clients_use_june_and_sales_need_three_months():
+    rows = [MonthlyValue(f"2026-{month:02}", "exact", Decimal(month * 10)) for month in (4, 5, 6)]
+    assert aggregate_quarter("2026T2", "clients", rows).value == 60
+    assert aggregate_quarter("2026T2", "clients", rows[:2]).value is None
+    assert aggregate_quarter("2026T2", "sales", rows).value == 150
+    missing = aggregate_quarter("2026T2", "sales", rows[1:])
+    assert missing.value is None and missing.missing_months == ("2026-04",)
+
+
+def extended() -> dict:
+    data = synthetic("2026T2")
+    for audit in data["audits"]:
+        if audit["period"] == "2026T2":
+            audit.update(status="reviewed", source_ids=["synthetic"], pages=[1])
+    data["observations"] += [
+        dict(
+            row,
+            observation_id=row["observation_id"] + "-next",
+            month=f"2026-{int(row['month'][-2:]) + 3:02}",
+        )
+        for row in list(data["observations"])
+    ]
+    return data
+
+
+def test_new_quarter_is_a_new_revision_and_leaves_the_old_one_untouched(tmp_path):
+    database = tmp_path / "gas.sqlite"
+    old, new = Evidence.model_validate(synthetic()), Evidence.model_validate(extended())
+    first = ingest(old, database)
+    second = ingest(new, database)
+    assert first != second and ingest(new, database) == second
+    with sqlite3.connect(database) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM gas_retail_loads").fetchone()[0] == 2
+        assert verify_load(connection, old)["gas_retail_audits"] == 180
+        assert verify_load(connection, new)["gas_retail_audits"] == 182
+    assert export(database, first)["gas_retail_audits"] == 180
+    assert export(database, second, tmp_path / "export")["gas_retail_audits"] == 182
+
+
+def test_all_independent_audits_and_explicit_mappings():
+    data = synthetic()
     invalid = copy.deepcopy(data)
     invalid["entities"][0]["gas_id"] = "R2-001"
     with pytest.raises(ValidationError):

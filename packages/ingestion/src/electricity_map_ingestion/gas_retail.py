@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from electricity_map_ingestion import gas_retail_store
 
 MAX_BYTES = 64_000_000
+HISTORY_ENDS = ("2026T1", "2026T2")
 Status = Literal["exact", "zero", "missing", "suppressed", "source_error", "bounded"]
 Kind = Literal["retailer", "group", "rest", "total", "direct_consumer", "unknown"]
 Identifier = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]{0,79}$")]
@@ -187,13 +188,9 @@ class ReviewRecord(Contract):
     payload_json: Annotated[str, Field(min_length=2, max_length=32_000)]
 
 
-def periods() -> list[str]:
-    return [
-        f"{year}T{quarter}"
-        for year in range(2003, 2027)
-        for quarter in range(1, 5)
-        if (2003, 4) <= (year, quarter) <= (2026, 1)
-    ]
+def periods(end: str = HISTORY_ENDS[-1]) -> list[str]:
+    quarters = (f"{year}T{quarter}" for year in range(2003, 2027) for quarter in range(1, 5))
+    return [period for period in quarters if "2003T4" <= period <= end]
 
 
 class Evidence(Contract):
@@ -203,7 +200,7 @@ class Evidence(Contract):
     sources: Annotated[list[Source], Field(max_length=200)]
     entities: Annotated[list[Entity], Field(max_length=20_000)]
     mappings: Annotated[list[Mapping], Field(max_length=20_000)]
-    audits: Annotated[list[Audit], Field(min_length=180, max_length=180)]
+    audits: Annotated[list[Audit], Field(min_length=180, max_length=182)]
     observations: Annotated[list[Observation], Field(max_length=100_000)]
     catalogue: Annotated[list[CatalogueEntry], Field(max_length=100)]
     source_audits: Annotated[list[SourceAudit], Field(max_length=2000)] = Field(default_factory=list)
@@ -233,8 +230,11 @@ class Evidence(Contract):
             len(self.audits),
         ) or len({row.observation_id for row in self.observations}) != len(self.observations):
             raise ValueError("Duplicate evidence identifiers")
-        if set(audits) != {(period, metric) for period in periods() for metric in ("clients", "sales")}:
-            raise ValueError("Independent audits for all 90 quarters are required")
+        if not any(
+            set(audits) == {(period, metric) for period in periods(end) for metric in ("clients", "sales")}
+            for end in HISTORY_ENDS
+        ):
+            raise ValueError("Independent audits for every quarter up to 2026T1 or 2026T2 are required")
         name_keys = set()
         for row in self.mappings:
             if row.source_id not in sources or row.gas_id not in entities:

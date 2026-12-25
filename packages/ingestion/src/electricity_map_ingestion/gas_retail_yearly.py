@@ -11,7 +11,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from electricity_map_ingestion.gas_retail import Evidence, periods, read_evidence, verify_sources
+from electricity_map_ingestion.gas_retail import HISTORY_ENDS, Evidence, periods, read_evidence, verify_sources
 from electricity_map_ingestion.gas_retail_store import revision_id, rows_for_load
 
 MONTHLY = (
@@ -286,7 +286,7 @@ def prepare(directory: Path, base: Evidence) -> tuple[Evidence, dict]:
         audit_rows.append(record)
         by_period[p, row["metric"]].append(record)
     audits = []
-    for p in periods():
+    for p in periods(max([HISTORY_ENDS[0], *(audited for audited, _ in by_period)])):
         for metric in ("clients", "sales"):
             children = by_period[p, metric]
             if not children:
