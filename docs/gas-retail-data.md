@@ -12,8 +12,10 @@ evidencia se mantienen fuera de Git, con `reuse_status=review_pending`.
 El índice de referencia es el de
 [informes de supervisión del mercado minorista](https://www.cnmc.es/sectores-que-regulamos/energia/informes-supervision-mercado-minorista).
 Un enlace o un informe descargado no acredita que existan valores utilizables.
-La auditoría reserva dos estados independientes para cada uno de los 90 periodos
-entre 2003T4 y 2026T1: clientes y ventas. La preparación histórica sigue incompleta.
+La auditoría reserva dos estados independientes, clientes y ventas, para cada
+periodo desde 2003T4. Una revisión termina en 2026T1 (90 periodos) o en 2026T2
+(91 periodos); las revisiones anteriores siguen siendo válidas. La preparación
+histórica sigue incompleta.
 
 ## Trimestres publicados pendientes de importar
 
@@ -23,9 +25,10 @@ Comprobación del 25-12-2026:
   [boletín de 2026T2](https://www.cnmc.es/expedientes/isde00626) (abril a junio) y
   ofrece [series en Excel](https://www.cnmc.es/estadisticas?hidtipo=15064) hasta
   junio de 2026. Son páginas web de la CNMC, no conjuntos de CNMC Data.
-- El portal CNMC Data no sirve ese trimestre y la API del proyecto tampoco:
-  `periods()` termina en 2026T1 y la evidencia exige exactamente 180 auditorías.
-  Importarlo requiere cambiar ese código antes de transcribir el boletín.
+- El portal CNMC Data no sirve ese trimestre.
+- El importador ya admite 2026T2, pero el trimestre no está importado: cada
+  revisión contiene el historial completo, así que se añade sobre los archivos
+  privados de la revisión anterior.
 - La electricidad no tiene trimestres nuevos en CNMC Data: sigue en
   2011T1–2025T4.
 
@@ -50,6 +53,17 @@ ni normalizado ninguno:
 
 Al transcribir, registrar dos defectos de la fuente: el boletín de 2026T2 corrige
 clientes de marzo de 2026 y su página 5 rotula los meses como enero a marzo.
+
+Para añadir un trimestre al paquete anual:
+
+1. Guardar el PDF en `sources/` y darlo de alta en `sources` de
+   `base-evidence.json`, con su hash, tamaño y páginas.
+2. Añadir su fila a `source_inventory.csv`, las filas del trimestre a los tres
+   CSV `gas_{año}_*.csv` y los nombres nuevos a `company_aliases.csv`.
+3. Convertir a un JSON nuevo. Actualizar en el registro de identidades
+   `base_load_id` (el `load_id` que imprime el conversor) y añadir las
+   correspondencias nuevas: el registro debe cubrirlas todas.
+4. Ejecutar la importación con `--dry-run` y después sin él.
 
 ## Datos provinciales de gas publicados sin importar
 
@@ -115,7 +129,7 @@ tabla numérica tampoco acredita continuidad societaria: una correspondencia
 
 `gas_retail_source_audits` conserva las revisiones alternativas y distingue
 `table_review_status` de `retailer_coverage`. La tabla anterior
-`gas_retail_audits` mantiene 180 resúmenes conservadores: no marca un periodo como
+`gas_retail_audits` mantiene dos resúmenes conservadores por periodo: no marca un periodo como
 revisado si alguna fuente o cobertura está pendiente. Hasta adaptar el backend
 a auditorías por fuente, esos resúmenes pueden ocultar una tabla revisada cuando
 coexiste con otra parcial; no autorizan publicar esta última.

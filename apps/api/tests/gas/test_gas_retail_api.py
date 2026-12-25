@@ -20,7 +20,7 @@ from scripts.export_database import _ordered_dump
 BASE = "/v1/gas/retail"
 
 
-def evidence_data():
+def evidence_data(last_period="2026T1"):
     source = dict(
         source_id="report",
         url="https://www.cnmc.es/synthetic.pdf",
@@ -117,7 +117,7 @@ def evidence_data():
                 pages=[2] if period in {"2025T4", "2026T1"} else [],
                 note="Synthetic independent metric audit.",
             )
-            for period in periods()
+            for period in periods(last_period)
             for metric in ("clients", "sales")
         ],
     )
@@ -179,6 +179,66 @@ def continuity_data():
     )
     data["observations"].append(dict(current[2], observation_id="other-cell", mapping_id="map-other"))
     return data
+
+
+def second_quarter_data():
+    data = evidence_data("2026T2")
+    data["sources"].append(dict(data["sources"][0], source_id="next", sha256="d" * 64))
+    for gas_id, name in (("gas-leaving", "Leaving supplier"), ("gas-transfer", "Test Business supplier")):
+        data["entities"].append(dict(data["entities"][0], gas_id=gas_id, name=name))
+    first_quarter = [row for row in data["observations"] if row["observation_id"].startswith("test-")]
+    data["mappings"].append(
+        dict(data["mappings"][0], mapping_id="map-leaving", gas_id="gas-leaving", observed_name="Leaving supplier")
+    )
+    data["observations"].append(dict(first_quarter[2], observation_id="leaving-cell", mapping_id="map-leaving"))
+    for gas_id, observed_name in (("gas-test", "Observed TEST"), ("gas-transfer", "Observed test Business")):
+        mapping_id = f"map-next-{gas_id}"
+        data["mappings"].append(
+            dict(
+                data["mappings"][0],
+                mapping_id=mapping_id,
+                source_id="next",
+                gas_id=gas_id,
+                observed_name=observed_name,
+            )
+        )
+        data["observations"].extend(
+            dict(
+                row,
+                observation_id=f"{gas_id}-next-{row['observation_id']}",
+                source_id="next",
+                mapping_id=mapping_id,
+                month=f"2026-{int(row['month'][-2:]) + 3:02}",
+            )
+            for row in first_quarter
+        )
+    for audit in data["audits"]:
+        if audit["period"] == "2026T2":
+            audit.update(status="reviewed", source_ids=["next"], pages=[2])
+    return data
+
+
+def test_new_quarter_joins_respelled_names_and_keeps_distinct_companies_apart(retail_database):
+    with client_for(retail_database) as client:
+        old = client.get(BASE + "/revisions").json()["items"][0]["load_id"]
+    ingest(Evidence.model_validate(second_quarter_data()), retail_database)
+    with client_for(retail_database) as client:
+
+        def points(gas_id, suffix=""):
+            response = client.get(f"{BASE}/series/{gas_id}?start_period=2026T1{suffix}")
+            assert response.status_code == 200, response.text
+            return {point["audit"]["period"]: point["records"] for point in response.json()["items"]}
+
+        assert client.get(BASE + "/periods?offset=90").json()["items"][0]["audit"]["period"] == "2026T2"
+        company = points("gas-test")
+        assert [company[period][0]["value"] for period in ("2026T1", "2026T2")] == ["30", "30"]
+        assert company["2026T1"][0]["observations"][-1]["observed_name"] == "Observed test"
+        assert company["2026T2"][0]["observations"][-1]["observed_name"] == "Observed TEST"
+        listed = client.get(BASE + "/marketers?period=2026T2").json()["items"]
+        assert {row["marketer_id"] for row in listed} == {"gas-test", "gas-transfer"}
+        assert points("gas-transfer")["2026T1"] == []
+        assert points("gas-leaving")["2026T2"] == []
+        assert list(points("gas-test", "&load_id=" + old)) == ["2026T1"]
 
 
 def work_data(data=None):
