@@ -45,7 +45,7 @@ of Git. Other contributions follow [CONTRIBUTING.md](CONTRIBUTING.md).
   implement (behaviour, level and what each proves) and flows to test (steps and
   expected results, including failures). Report the result of every item.
 - Each task has one branch, `tarea/<ID>-<slug>`, created by the flow.
-- Agents commit on that branch and never push or merge.
+- Agents in the flow stay on that branch, commit there and never push or merge.
 - A pull request is opened only after the human accepts the task. It is written
   in Spanish with the [repository template](.github/pull_request_template.md) and
   states what was not tested. Pushing and opening it is the dispatcher's step;
